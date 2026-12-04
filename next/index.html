@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <!-- Variante „Eine Aufgabe“ (12/2026), nicht indexieren, bis der PO die Richtung wählt. -->
+  <meta name="robots" content="noindex">
+  <title>Remindery – kleine Apps für Schule, Familie und Alltag</title>
+  <meta name="description" content="Remindery macht kleine Apps mit genau einer Aufgabe: Lesen, Uhr, Einmaleins, Kalender, Rätsel, Fahrradprüfung, Vokabeln, Einkaufsliste, Geburtstage und Hundefutter. Erst gratis ausprobieren, dann einmal bezahlen. Kein Konto.">
+  <link rel="canonical" href="https://remindery.de/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Remindery – Eine Aufgabe. Eine App, die sie löst.">
+  <meta property="og:description" content="Kleine Apps für Schule, Familie und Alltag. Erst ausprobieren, dann einmal bezahlen.">
+  <meta property="og:image" content="https://remindery.de/og/remindery-de.png">
+  <meta name="theme-color" content="#FAF7F2">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=k1">
+  <link rel="stylesheet" href="next.css?v=1">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://remindery.de/#org",
+        "name": "Remindery Apps",
+        "url": "https://remindery.de/",
+        "logo": "https://remindery.de/icon.svg",
+        "email": "hello@remindery.de",
+        "founder": { "@type": "Person", "name": "Patrick Steinborn" }
+      },
+      {
+        "@type": "ItemList",
+        "name": "Apps von Remindery",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "item": { "@type": "MobileApplication", "name": "Silben Lesen", "url": "https://remindery.de/syllables/", "operatingSystem": "Android, iOS", "applicationCategory": "EducationalApplication", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" } } },
+          { "@type": "ListItem", "position": 2, "item": { "@type": "MobileApplication", "name": "Uhr lesen lernen", "url": "https://remindery.de/clock/", "operatingSystem": "Android, iOS", "applicationCategory": "EducationalApplication", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" } } },
+          { "@type": "ListItem", "position": 3, "item": { "@type": "MobileApplication", "name": "Einmaleins Mathe Trainer 1x1", "url": "https://remindery.de/timestables/", "operatingSystem": "Android, iOS", "applicationCategory": "EducationalApplication", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" } } },
+          { "@type": "ListItem", "position": 4, "item": { "@type": "MobileApplication", "name": "Kalender und Wochentage lernen", "url": "https://remindery.de/calendar/", "operatingSystem": "Android", "applicationCategory": "EducationalApplication", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" } } },
+          { "@type": "ListItem", "position": 5, "item": { "@type": "MobileApplication", "name": "Kinder Rätselheft 1. & 2. Klasse", "url": "https://remindery.de/puzzles/", "operatingSystem": "Android, iOS", "applicationCategory": "EducationalApplication", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" } } },
+          { "@type": "ListItem", "position": 6, "item": { "@type": "MobileApplication", "name": "Fahrradprüfung Klasse 4 lernen", "url": "https://remindery.de/fahrradpruefung/", "operatingSystem": "Android", "applicationCategory": "EducationalApplication", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" } } },
+          { "@type": "ListItem", "position": 7, "item": { "@type": "MobileApplication", "name": "Ubo – Vokabeltrainer", "url": "https://remindery.de/ubo/", "operatingSystem": "Android", "applicationCategory": "EducationalApplication", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" } } },
+          { "@type": "ListItem", "position": 8, "item": { "@type": "MobileApplication", "name": "Einkaufsliste gemeinsam teilen", "url": "https://remindery.de/shopping/", "operatingSystem": "Android", "applicationCategory": "LifestyleApplication", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" } } },
+          { "@type": "ListItem", "position": 9, "item": { "@type": "MobileApplication", "name": "Remindery: Geburtstagskalender", "url": "https://remindery.de/birthdays/", "operatingSystem": "Android", "applicationCategory": "LifestyleApplication", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" } } },
+          { "@type": "ListItem", "position": 10, "item": { "@type": "MobileApplication", "name": "Napfmaß – Futterrechner Hund", "url": "https://play.google.com/store/apps/details?id=app.remindery.dogfood", "operatingSystem": "Android", "applicationCategory": "LifestyleApplication", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" } } }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+
+  <header class="head">
+    <div class="wrap">
+      <a class="brand" href="/next/"><img src="/favicon.svg?v=k1" width="32" height="32" alt=""><span>Remindery</span></a>
+      <nav class="nav" aria-label="Hauptnavigation">
+        <a href="#apps">Apps</a>
+        <a href="#pay">So bezahlst du</a>
+        <a href="#studio">Studio</a>
+        <a class="opt" href="/lernmaterial/">Lernmaterial</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 1 · Hero: was Remindery ist, was es kostet, wem man vertraut -->
+    <section class="hero wrap" aria-labelledby="hero-h">
+      <div>
+        <p class="kicker">Kleine Apps für Schule, Familie und Alltag</p>
+        <h1 id="hero-h">Eine Aufgabe. <span>Eine App, die sie löst.</span></h1>
+        <p class="lead">Jede Remindery-App kann genau eine Sache – lesen üben, die Uhr verstehen, die
+          Einkaufsliste teilen, das Hundefutter abmessen – und begleitet dich Schritt für Schritt,
+          bis sie erledigt ist.</p>
+        <div class="ctas">
+          <a class="btn" href="#apps">Passende App finden <span aria-hidden="true">↓</span></a>
+          <a class="btn ghost" href="#pay">So bezahlst du</a>
+        </div>
+        <ul class="facts" aria-label="Auf einen Blick">
+          <li><span><b>Erst ausprobieren,</b> dann entscheiden</span></li>
+          <li><span><b>Einmal bezahlen,</b> kein Abo nötig</span></li>
+          <li><span><b>Kein Konto,</b> keine Anmeldung</span></li>
+        </ul>
+      </div>
+      <ul class="mosaic" aria-label="Alle Apps">
+        <li><a href="#syllables"><img src="/syllables/icon.png" width="192" height="192" alt="Silben Lesen"></a></li>
+        <li><a href="#clock"><img src="/clock/icon.png" width="192" height="192" alt="Uhr lesen lernen"></a></li>
+        <li><a href="#timestables"><img src="/timestables/icon.png" width="192" height="192" alt="Einmaleins Mathe Trainer 1x1"></a></li>
+        <li><a href="#calendar"><img src="/calendar/icon.png" width="512" height="512" alt="Kalender und Wochentage lernen"></a></li>
+        <li><a href="#puzzles"><img src="/puzzles/icon.png" width="192" height="192" alt="Kinder Rätselheft 1. und 2. Klasse"></a></li>
+        <li><a href="#cycling"><img src="/fahrradpruefung/icon.png" width="320" height="320" alt="Fahrradprüfung Klasse 4 lernen"></a></li>
+        <li><a href="#ubo"><img src="/ubo/icon.png" width="192" height="192" alt="Ubo – Vokabeltrainer"></a></li>
+        <li><a href="#shopping"><img src="/shopping/icon.png?v=3k5" width="192" height="192" alt="Einkaufsliste gemeinsam teilen"></a></li>
+        <li><a href="#birthdays"><img src="/birthdays/icon.png" width="192" height="192" alt="Geburtstagskalender"></a></li>
+        <li><a href="#dogfood"><img src="/dogfood/icon.png" width="192" height="192" alt="Napfmaß – Futterrechner Hund"></a></li>
+      </ul>
+    </section>
+
+    <!-- 2 · Apps: Finder + einheitliche Karten mit Preiszeile -->
+    <section class="wrap" id="apps" aria-labelledby="apps-h">
+      <div class="apps-head">
+        <div>
+          <p class="kicker">Unsere Apps</p>
+          <h2 id="apps-h">Wofür suchst du eine App?</h2>
+        </div>
+      </div>
+      <nav class="chips" aria-label="Apps nach Bereich filtern" data-filter>
+        <a class="chip" href="#apps" data-area="all" aria-pressed="true">Alle <small>10</small></a>
+        <a class="chip" href="#area-school" data-area="school" aria-pressed="false">Schule &amp; Lernen <small>7</small></a>
+        <a class="chip" href="#area-family" data-area="family" aria-pressed="false">Familie &amp; Alltag <small>2</small></a>
+        <a class="chip" href="#area-dog" data-area="dog" aria-pressed="false">Für den Hund <small>1</small></a>
+      </nav>
+
+      <!-- Schule & Lernen -->
+      <div class="group" id="area-school" data-group="school">
+        <div class="group-head">
+          <h3>Schule &amp; Lernen</h3>
+          <p>Vorschule bis Abitur · jede Aufgabe wird vorgelesen, wo Kinder noch nicht lesen</p>
+        </div>
+        <div class="grid">
+
+          <article class="card" id="syllables">
+            <a class="shot" href="/syllables/" tabindex="-1" aria-hidden="true"><img src="img/syllables.webp" width="768" height="375" alt="" loading="lazy"></a>
+            <div class="card-body">
+              <div class="who"><img src="/syllables/icon.png" width="192" height="192" alt=""><p>Grundschule · Lesen</p></div>
+              <h4><a href="/syllables/">Silben Lesen</a></h4>
+              <p class="job">Lesen lernen mit der Silbenmethode: 58 Geschichten und 7 Bücher in zweifarbiger
+                Silbenschrift, 149 Übungsrunden, über 350 Aquarell-Bilder.</p>
+              <dl class="price">
+                <div><dt>Gratis</dt><dd>12 Geschichten und Übungen + 1 Buch</dd></div>
+                <div class="full"><dt>Vollversion</dt><dd>einmalig 5,99&nbsp;€</dd></div>
+              </dl>
+              <div class="card-foot">
+                <div class="badges">
+                  <a class="badge play" href="https://play.google.com/store/apps/details?id=de.silbenlesen.silben_app"><img src="/google-play-badge-de.png" width="646" height="250" alt="Silben Lesen bei Google Play" loading="lazy"></a>
+                  <a class="badge amazon" href="https://www.amazon.de/dp/B0HLHDKFLH"><img src="/amazon-appstore-badge-de.png" width="572" height="168" alt="Silben Lesen im Amazon Appstore" loading="lazy"></a>
+                  <a class="badge apple" href="https://apps.apple.com/de/app/id6828595555"><img src="/app-store-badge-de.svg" width="120" height="40" alt="Silben Lesen im App Store" loading="lazy"></a>
+                </div>
+                <p class="links"><a href="/syllables/">Mehr über die App</a><span class="rel">Passt dazu: <a href="#puzzles">Rätselheft</a></span></p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="clock">
+            <a class="shot" href="/clock/" tabindex="-1" aria-hidden="true"><img src="img/clock.webp" width="768" height="375" alt="" loading="lazy"></a>
+            <div class="card-body">
+              <div class="who"><img src="/clock/icon.png" width="192" height="192" alt=""><p>Grundschule · Uhrzeit</p></div>
+              <h4><a href="/clock/">Uhr lesen lernen</a></h4>
+              <p class="job">Die Uhrzeit für die Grundschule: 200 Übungsrunden bis zur 24-Stunden-Uhr, farbige
+                Zeiger als Lernhilfe, die wieder verschwinden, und beide deutschen Sprechweisen.</p>
+              <dl class="price">
+                <div><dt>Gratis</dt><dd>12 Übungsrunden</dd></div>
+                <div class="full"><dt>Vollversion</dt><dd>einmalig 3,99&nbsp;€</dd></div>
+              </dl>
+              <div class="card-foot">
+                <div class="badges">
+                  <a class="badge play" href="https://play.google.com/store/apps/details?id=de.uhrlesenlernen.uhr_app"><img src="/google-play-badge-de.png" width="646" height="250" alt="Uhr lesen lernen bei Google Play" loading="lazy"></a>
+                  <a class="badge amazon" href="https://www.amazon.de/dp/B0HL769SJW"><img src="/amazon-appstore-badge-de.png" width="572" height="168" alt="Uhr lesen lernen im Amazon Appstore" loading="lazy"></a>
+                  <a class="badge apple" href="https://apps.apple.com/de/app/id6826684817"><img src="/app-store-badge-de.svg" width="120" height="40" alt="Uhr lesen lernen im App Store" loading="lazy"></a>
+                </div>
+                <p class="links"><a href="/clock/">Mehr über die App</a><span class="rel">Passt dazu: <a href="#calendar">Kalender lernen</a></span></p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="timestables">
+            <a class="shot" href="/timestables/" tabindex="-1" aria-hidden="true"><img src="img/timestables.webp" width="768" height="375" alt="" loading="lazy"></a>
+            <div class="card-body">
+              <div class="who"><img src="/timestables/icon.png" width="192" height="192" alt=""><p>2. bis 4. Klasse · Einmaleins</p></div>
+              <h4><a href="/timestables/">Einmaleins Mathe Trainer 1x1</a></h4>
+              <p class="job">Das kleine Einmaleins mit Geteiltaufgaben: Reihe für Reihe von leicht nach schwer,
+                Rechentricks am Punktefeld – und jeder Fehler kommt wieder, bis die Aufgabe sitzt.</p>
+              <dl class="price">
+                <div><dt>Gratis</dt><dd>2er- und 10er-Reihe, Einstufung, Kostprobe der 9er</dd></div>
+                <div class="full"><dt>Vollversion</dt><dd>einmalig 1,99&nbsp;€</dd></div>
+              </dl>
+              <div class="card-foot">
+                <div class="badges">
+                  <a class="badge play" href="https://play.google.com/store/apps/details?id=de.remindery.math.timestables"><img src="/google-play-badge-de.png" width="646" height="250" alt="Einmaleins Mathe Trainer 1x1 bei Google Play" loading="lazy"></a>
+                  <a class="badge amazon" href="https://www.amazon.de/dp/B0HP8MX1G4"><img src="/amazon-appstore-badge-de.png" width="572" height="168" alt="Einmaleins Mathe Trainer 1x1 im Amazon Appstore" loading="lazy"></a>
+                  <a class="badge apple" href="https://apps.apple.com/de/app/id6838097457"><img src="/app-store-badge-de.svg" width="120" height="40" alt="Kleines Einmaleins im App Store" loading="lazy"></a>
+                </div>
+                <p class="links"><a href="/timestables/">Mehr über die App</a><span class="rel">Passt dazu: <a href="#cycling">Fahrradprüfung</a></span></p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="calendar">
+            <a class="shot" href="/calendar/" tabindex="-1" aria-hidden="true"><img src="img/calendar.webp" width="768" height="375" alt="" loading="lazy"></a>
+            <div class="card-body">
+              <div class="who"><img src="/calendar/icon.png" width="512" height="512" alt=""><p>Vorschule bis 2. Klasse · Kalender</p></div>
+              <h4><a href="/calendar/">Kalender und Wochentage lernen</a></h4>
+              <p class="job">Wochentage, Monate, Jahreszeiten und das Datum: am Wochenrad, an der Jahresuhr und
+                am echten Kalenderblatt. Jede Aufgabe wird vorgelesen.</p>
+              <dl class="price">
+                <div><dt>Gratis</dt><dd>10 Übungen</dd></div>
+                <div class="full"><dt>Vollversion</dt><dd>einmalig 3,99&nbsp;€</dd></div>
+              </dl>
+              <div class="card-foot">
+                <div class="badges">
+                  <a class="badge play" href="https://play.google.com/store/apps/details?id=de.remindery.calendar"><img src="/google-play-badge-de.png" width="646" height="250" alt="Kalender und Wochentage lernen bei Google Play" loading="lazy"></a>
+                  <a class="badge amazon" href="https://www.amazon.de/dp/B0HRS7BW7Y"><img src="/amazon-appstore-badge-de.png" width="572" height="168" alt="Kalender und Wochentage lernen im Amazon Appstore" loading="lazy"></a>
+                </div>
+                <p class="links"><a href="/calendar/">Mehr über die App</a><span class="rel">Passt dazu: <a href="#clock">Uhr lesen lernen</a></span></p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="puzzles">
+            <a class="shot" href="/puzzles/" tabindex="-1" aria-hidden="true"><img src="img/puzzles.webp" width="768" height="375" alt="" loading="lazy"></a>
+            <div class="card-body">
+              <div class="who"><img src="/puzzles/icon.png" width="192" height="192" alt=""><p>1. &amp; 2. Klasse · Rätsel</p></div>
+              <h4><a href="/puzzles/">Kinder Rätselheft 1.&nbsp;&amp;&nbsp;2.&nbsp;Klasse</a></h4>
+              <p class="job">Das Rätselheft, das nie leer wird: 30 Rätselarten von Labyrinth bis Sudoku mit
+                Bildern, jede in drei Schwierigkeitsstufen. Offline.</p>
+              <dl class="price">
+                <div><dt>Gratis</dt><dd>104 Rätsel</dd></div>
+                <div class="full"><dt>Vollversion</dt><dd>einmalig 1,99&nbsp;€ (App Store 2,99&nbsp;€)</dd></div>
+              </dl>
+              <div class="card-foot">
+                <div class="badges">
+                  <a class="badge play" href="https://play.google.com/store/apps/details?id=de.remindery.puzzles.grade12"><img src="/google-play-badge-de.png" width="646" height="250" alt="Kinder Rätselheft 1. &amp; 2. Klasse bei Google Play" loading="lazy"></a>
+                  <a class="badge amazon" href="https://www.amazon.de/dp/B0HMLJT19P"><img src="/amazon-appstore-badge-de.png" width="572" height="168" alt="Kinder Rätselheft 1. &amp; 2. Klasse im Amazon Appstore" loading="lazy"></a>
+                  <a class="badge apple" href="https://apps.apple.com/de/app/id6838494417"><img src="/app-store-badge-de.svg" width="120" height="40" alt="Kinder Rätselheft 1. &amp; 2. Klasse im App Store" loading="lazy"></a>
+                </div>
+                <p class="links"><a href="/puzzles/">Mehr über die App</a><span class="rel">Passt dazu: <a href="#syllables">Silben Lesen</a></span></p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="cycling">
+            <a class="shot" href="/fahrradpruefung/" tabindex="-1" aria-hidden="true"><img src="img/cycling.webp" width="768" height="375" alt="" loading="lazy"></a>
+            <div class="card-body">
+              <div class="who"><img src="/fahrradpruefung/icon.png" width="320" height="320" alt=""><p>3. &amp; 4. Klasse · Verkehr</p></div>
+              <h4><a href="/fahrradpruefung/">Fahrradprüfung Klasse 4 lernen</a></h4>
+              <p class="job">Vorfahrt, Schulterblick, links abbiegen, toter Winkel: an Verkehrsszenen von oben, mit
+                Probeprüfung. Du siehst, ob dein Kind bereit ist.</p>
+              <dl class="price">
+                <div><dt>Gratis</dt><dd>Probefahrt und die ersten zwei Stationen</dd></div>
+                <div class="full"><dt>Vollversion</dt><dd>einmalig 3,99&nbsp;€</dd></div>
+              </dl>
+              <div class="card-foot">
+                <div class="badges">
+                  <a class="badge play" href="https://play.google.com/store/apps/details?id=de.remindery.cyclingexam"><img src="/google-play-badge-de.png" width="646" height="250" alt="Fahrradprüfung Klasse 4 lernen bei Google Play" loading="lazy"></a>
+                </div>
+                <p class="links"><a href="/fahrradpruefung/">Mehr über die App</a><span class="rel">Passt dazu: <a href="#timestables">Einmaleins</a></span></p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="ubo">
+            <a class="shot" href="/ubo/" tabindex="-1" aria-hidden="true"><img src="img/ubo.webp" width="768" height="375" alt="" loading="lazy"></a>
+            <div class="card-body">
+              <div class="who"><img src="/ubo/icon.png" width="192" height="192" alt=""><p>Klasse 3 bis Abitur · Vokabeln in 5 Sprachen</p></div>
+              <h4><a href="/ubo/">Ubo – Vokabeltrainer</a></h4>
+              <p class="job">Lernt die Wörter aus dem eigenen Vokabelbuch: Seite fotografieren, die KI liest die
+                Vokabeln heraus – dann gezielt auf den Test hin üben.</p>
+              <dl class="price">
+                <div><dt>Gratis</dt><dd>Wörter eintippen, dauerhaft · 3 Buchseiten per Foto</dd></div>
+                <div class="full"><dt>Foto-Paket</dt><dd>einmalig 8,99&nbsp;€ für 1.000 Wörter – oder 2,49&nbsp;€ im Monat, jederzeit kündbar</dd></div>
+              </dl>
+              <div class="card-foot">
+                <div class="badges">
+                  <a class="badge play" href="https://play.google.com/store/apps/details?id=de.remindery.wortkarten"><img src="/google-play-badge-de.png" width="646" height="250" alt="Ubo – Vokabeltrainer bei Google Play" loading="lazy"></a>
+                </div>
+                <p class="links"><a href="/ubo/">Mehr über die App</a></p>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- Familie & Alltag -->
+      <div class="group" id="area-family" data-group="family">
+        <div class="group-head">
+          <h3>Familie &amp; Alltag</h3>
+          <p>Für alle, die zusammen einkaufen und an die Menschen denken, die ihnen wichtig sind</p>
+        </div>
+        <div class="grid">
+
+          <article class="card" id="shopping">
+            <a class="shot figure" href="/shopping/" tabindex="-1" aria-hidden="true"><img src="/shopping/figur.webp" alt="" loading="lazy"></a>
+            <div class="card-body">
+              <div class="who"><img src="/shopping/icon.png?v=3k5" width="192" height="192" alt=""><p>Für die Familie · Einkaufen</p></div>
+              <h4><a href="/shopping/">Einkaufsliste gemeinsam teilen</a></h4>
+              <p class="job">Die gemeinsame Einkaufsliste ohne Konto: per Code teilen, jede Änderung sofort auf
+                allen Handys, sortiert nach deinem Laden – auch ohne Netz.</p>
+              <dl class="price">
+                <div><dt>Gratis</dt><dd>alles · ab Tag 5 ein kleiner Banner am unteren Rand</dd></div>
+                <div class="full"><dt>Ohne Werbung</dt><dd>einmalig 1,49&nbsp;€</dd></div>
+              </dl>
+              <div class="card-foot">
+                <div class="badges">
+                  <a class="badge play" href="https://play.google.com/store/apps/details?id=app.remindery.shopping"><img src="/google-play-badge-de.png" width="646" height="250" alt="Einkaufsliste gemeinsam teilen bei Google Play" loading="lazy"></a>
+                </div>
+                <p class="links"><a href="/shopping/">Mehr über die App</a><span class="rel">Passt dazu: <a href="#birthdays">Geburtstagskalender</a></span></p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" id="birthdays">
+            <a class="shot" href="/birthdays/" tabindex="-1" aria-hidden="true"><img src="img/birthdays.webp" width="768" height="375" alt="" loading="lazy"></a>
+            <div class="card-body">
+              <div class="who"><img src="/birthdays/icon.png" width="192" height="192" alt=""><p>Für die Familie · Geburtstage</p></div>
+              <h4><a href="/birthdays/">Remindery: Geburtstagskalender</a></h4>
+              <p class="job">Für die Menschen, die dir wichtig sind: Geburtstage, Geschenkideen und Erinnerungen,
+                die rechtzeitig kommen.</p>
+              <dl class="price">
+                <div><dt>Gratis</dt><dd>alles, ohne Werbung</dd></div>
+                <div class="full"><dt>Vollversion</dt><dd>gibt es nicht – nichts zu kaufen</dd></div>
+              </dl>
+              <div class="card-foot">
+                <div class="badges">
+                  <a class="badge play" href="https://play.google.com/store/apps/details?id=app.remindery.birthdays"><img src="/google-play-badge-de.png" width="646" height="250" alt="Remindery: Geburtstagskalender bei Google Play" loading="lazy"></a>
+                </div>
+                <p class="links"><a href="/birthdays/">Mehr über die App</a><span class="rel">Passt dazu: <a href="#shopping">Einkaufsliste</a></span></p>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- Für den Hund -->
+      <div class="group" id="area-dog" data-group="dog">
+        <div class="group-head">
+          <h3>Für den Hund</h3>
+          <p>Neu seit November 2026</p>
+        </div>
+        <div class="grid">
+
+          <article class="card" id="dogfood">
+            <a class="shot" href="https://play.google.com/store/apps/details?id=app.remindery.dogfood" tabindex="-1" aria-hidden="true"><img src="img/dogfood.webp" width="768" height="375" alt="" loading="lazy"></a>
+            <div class="card-body">
+              <div class="who"><img src="/dogfood/icon.png" width="192" height="192" alt=""><p>Für Hundehalter · Futter</p></div>
+              <h4><a href="https://play.google.com/store/apps/details?id=app.remindery.dogfood">Napfmaß – Futterrechner Hund</a></h4>
+              <p class="job">Rechnet die Futtermenge für deinen Hund in Gramm aus, am Tag und je Mahlzeit – für
+                Trockenfutter, Nassfutter oder beides, auch für Welpen und die Futterumstellung. Offline.</p>
+              <dl class="price">
+                <div><dt>Gratis</dt><dd>ein Hund mit voller Rechnung</dd></div>
+                <div class="full"><dt>Vollversion</dt><dd>einmalig 3,99&nbsp;€</dd></div>
+              </dl>
+              <div class="card-foot">
+                <div class="badges">
+                  <a class="badge play" href="https://play.google.com/store/apps/details?id=app.remindery.dogfood"><img src="/google-play-badge-de.png" width="646" height="250" alt="Napfmaß – Futterrechner Hund bei Google Play" loading="lazy"></a>
+                </div>
+                <p class="links"><a href="/dogfood/privacy/">Datenschutz der App</a><span class="rel">Passt dazu: <a href="#shopping">Einkaufsliste</a></span></p>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+
+      <p class="note">Preise für Deutschland bei Google Play und im Amazon Appstore, Stand Dezember 2026.
+        Den verbindlichen Preis zeigt dir der Store vor dem Kauf.</p>
+    </section>
+
+    <!-- 3 · Philosophie -->
+    <section class="wrap" id="idea" aria-labelledby="idea-h">
+      <p class="kicker">Wie wir Apps machen</p>
+      <h2 id="idea-h">Klein mit Absicht.</h2>
+      <p class="lead">Viele Apps wollen alles können und werden dabei unübersichtlich. Wir machen es
+        andersherum: erst die eine Aufgabe genau verstehen, dann nur bauen, was dafür nötig ist.</p>
+      <ol class="principles">
+        <li>
+          <h3>Eine Aufgabe</h3>
+          <p>Jede App löst ein Problem, das du benennen kannst: die Uhr lesen, die Einkaufsliste teilen,
+            das Futter abmessen. Ohne Umwege durch Menüs, die du nie brauchst.</p>
+        </li>
+        <li>
+          <h3>Schritt für Schritt</h3>
+          <p>Die App führt dich vom ersten Tippen bis zum Ziel – beim Lernen von leicht nach schwer, im
+            Alltag mit genau einer Frage nach der anderen.</p>
+        </li>
+        <li>
+          <h3>Fertig heißt fertig</h3>
+          <p>Ist die Aufgabe erledigt, lässt dich die App in Ruhe. Wir bauen keine Tricks ein, die dich nur
+            länger in der App halten sollen.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 4 · Faire Monetarisierung -->
+    <section class="wrap" id="pay" aria-labelledby="pay-h">
+      <div class="pay">
+        <p class="kicker">So bezahlst du</p>
+        <h2 id="pay-h">Erst ausprobieren. Einmal bezahlen. Fertig.</h2>
+        <p class="lead">Du sollst wissen, was eine App kann, bevor du Geld ausgibst – und danach nicht jeden
+          Monat wieder daran denken müssen.</p>
+        <ol class="steps">
+          <li><span class="n">1</span><b>Kostenlos laden</b><span>Aus Google Play, dem Amazon Appstore oder dem App Store. Ohne Konto, ohne Anmeldung.</span></li>
+          <li><span class="n">2</span><b>In Ruhe ausprobieren</b><span>Jede App hat einen festen Gratis-Teil, groß genug, um zu merken, ob sie passt – auf jeder Karte oben steht, wie viel.</span></li>
+          <li><span class="n">3</span><b>Einmal freischalten</b><span>Gefällt sie dir, kaufst du die Vollversion einmal und behältst sie. Meist zwischen 1,99 und 5,99&nbsp;€.</span></li>
+        </ol>
+        <ul class="promise">
+          <li>Keine Werbung in den Lern-Apps, im Geburtstagskalender und in Napfmaß.</li>
+          <li>Kein Konto, keine Anmeldung, keine E-Mail-Adresse.</li>
+          <li>Kein Abo nötig – bei keiner App.</li>
+          <li>Der Preis steht vorher da, hier und im Store.</li>
+        </ul>
+        <div class="honest">
+          <h3>Offen gesagt: zwei Ausnahmen</h3>
+          <p><b>Ubo</b> liest Vokabeln aus Fotos mit einem KI-Dienst, der bei jedem Bild Rechenzeit kostet. Diesen
+            Teil bezahlst du einmalig für 1.000 Wörter oder, wenn du magst, monatlich – kündbar jederzeit.
+            Eintippen bleibt kostenlos.</p>
+          <p><b>Die Einkaufsliste</b> ist gratis und zeigt ab dem fünften Tag einen kleinen Banner, nie in deiner
+            Liste. Für einmalig 1,49&nbsp;€ ist er für immer weg.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 · Studio & AI-first -->
+    <section class="wrap" id="studio" aria-labelledby="studio-h">
+      <div class="studio">
+        <figure>
+          <img src="/about/patrick.jpg" width="640" height="640" alt="Patrick Steinborn, Gründer von Remindery" loading="lazy">
+          <figcaption><b>Patrick Steinborn</b>Gründer, App-Studio bei Hamburg</figcaption>
+        </figure>
+        <div>
+          <p class="kicker">Wer dahintersteht</p>
+          <h2 id="studio-h">Ein Mensch entscheidet. KI hilft beim Bauen.</h2>
+          <p>Remindery ist ein kleines, unabhängiges App-Studio. Ich entscheide, welche Aufgabe eine App lösen
+            soll, wie sie sich anfühlt und wann sie gut genug ist. Jede Geschichte, jedes Bild und jede Stimme
+            sehe und höre ich selbst an, bevor sie in eine App kommt.</p>
+          <p>Gebaut wird mit KI: Agenten programmieren, testen, zeichnen und vertonen mit. So kann ein Studio
+            mit einer Person viele sorgfältige Apps machen – und die Preise klein halten.</p>
+          <dl class="numbers" aria-label="Remindery in Zahlen">
+            <div><dt>10</dt><dd>Apps im Store</dd></div>
+            <div><dt>3</dt><dd>Stores: Google Play, Amazon, Apple</dd></div>
+            <div><dt>0</dt><dd>Konten, die du anlegen musst</dd></div>
+            <div><dt>0</dt><dd>Tracker auf dieser Website</dd></div>
+          </dl>
+          <div class="ctas">
+            <a class="btn ghost" href="/about/">Mehr über das Studio</a>
+            <a class="btn ghost" href="/method/">Wie wir mit KI arbeiten</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 · Fragen vor dem Download -->
+    <section class="wrap" id="faq" aria-labelledby="faq-h">
+      <p class="kicker">Vor dem Download</p>
+      <h2 id="faq-h">Was du wissen willst.</h2>
+      <div class="faq">
+        <details>
+          <summary>Was kostet eine App?</summary>
+          <p>Laden ist kostenlos, und jede App hat einen festen Gratis-Teil. Die Vollversion schaltest du mit
+            einem Einmalkauf frei, meist zwischen 1,99 und 5,99&nbsp;€. Den genauen Preis findest du auf jeder
+            Karte oben und vor dem Kauf im Store. Der Geburtstagskalender ist ganz kostenlos.</p>
+        </details>
+        <details>
+          <summary>Gibt es ein Abo?</summary>
+          <p>Bei keiner App ist ein Abo nötig. Nur bei Ubo kannst du die Foto-Erkennung statt einmalig auch
+            monatlich bezahlen, wenn dir das lieber ist – jederzeit im Store kündbar.</p>
+        </details>
+        <details>
+          <summary>Brauche ich ein Konto?</summary>
+          <p>Nein. Keine Anmeldung, keine E-Mail-Adresse. Die Einkaufsliste teilst du über einen Code.</p>
+        </details>
+        <details>
+          <summary>Gibt es Werbung?</summary>
+          <p>In den Lern-Apps, im Geburtstagskalender und in Napfmaß nicht. Die Einkaufsliste zeigt ab dem
+            fünften Tag einen kleinen Banner, den du für einmalig 1,49&nbsp;€ abschaltest.</p>
+        </details>
+        <details>
+          <summary>Was passiert mit meinen Daten?</summary>
+          <p>Die meisten Apps arbeiten offline, alles bleibt auf deinem Gerät. Nur wo eine App einen Dienst
+            braucht – die Foto-Erkennung bei Ubo, der Abgleich der geteilten Einkaufsliste –, gehen Daten an
+            unseren Server. Was genau, steht in der Datenschutzerklärung der jeweiligen App.</p>
+        </details>
+        <details>
+          <summary>Läuft das auf meinem Gerät?</summary>
+          <p>Android-Handys und -Tablets über Google Play, Fire-Tablets über den Amazon Appstore, iPhone und
+            iPad über den App Store. In welchem Store es eine App gibt, zeigen die Knöpfe auf ihrer Karte.</p>
+        </details>
+        <details>
+          <summary>Wen erreiche ich, wenn etwas nicht klappt?</summary>
+          <p>Schreib an <a href="mailto:hello@remindery.de">hello@remindery.de</a>. Die Anschrift des Studios
+            steht im <a href="/impressum.html">Impressum</a>.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="about">
+          <h2>Remindery</h2>
+          <p>Kleine Apps mit genau einer Aufgabe. Erst ausprobieren, dann einmal bezahlen.</p>
+          <p><a class="mail" href="mailto:hello@remindery.de">hello@remindery.de</a></p>
+        </div>
+        <nav aria-labelledby="f-school"><h2 id="f-school">Schule &amp; Lernen</h2><ul>
+          <li><a href="/syllables/">Silben Lesen</a></li>
+          <li><a href="/clock/">Uhr lesen lernen</a></li>
+          <li><a href="/timestables/">Einmaleins Mathe Trainer</a></li>
+          <li><a href="/calendar/">Kalender lernen</a></li>
+          <li><a href="/puzzles/">Kinder Rätselheft</a></li>
+          <li><a href="/fahrradpruefung/">Fahrradprüfung</a></li>
+          <li><a href="/ubo/">Ubo – Vokabeltrainer</a></li>
+        </ul></nav>
+        <nav aria-labelledby="f-life"><h2 id="f-life">Familie &amp; Alltag</h2><ul>
+          <li><a href="/shopping/">Einkaufsliste</a></li>
+          <li><a href="/birthdays/">Geburtstagskalender</a></li>
+          <li><a href="https://play.google.com/store/apps/details?id=app.remindery.dogfood">Napfmaß – Futterrechner</a></li>
+          <li><a href="/lernmaterial/">Lernmaterial zum Ausdrucken</a></li>
+        </ul></nav>
+        <nav aria-labelledby="f-studio"><h2 id="f-studio">Studio</h2><ul>
+          <li><a href="/about/">Über uns</a></li>
+          <li><a href="/method/">Methode</a></li>
+          <li><a href="/impressum.html">Impressum</a></li>
+          <li><a href="/datenschutz.html">Datenschutz</a></li>
+        </ul></nav>
+      </div>
+      <p class="legal">© 2026 Remindery Apps · Diese Website lädt nichts von Dritten: keine Schriften, keine Tracker, keine Cookies.</p>
+    </div>
+  </footer>
+
+  <script src="next.js?v=1" defer></script>
+</body>
+</html>
