@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; background: #f4f1ea; color: #222; margin: 0; display: grid; place-items: center; min-height: 100vh; }
+  main { background: #fff; padding: 32px 36px; border-radius: 10px; box-shadow: 0 2px 14px rgba(0,0,0,.08); width: min(420px, 90vw); }
+  h1 { font-size: 20px; margin: 0 0 6px; } p { margin: 0 0 18px; color: #555; }
+  input, button { font: inherit; padding: 10px 12px; border-radius: 6px; width: 100%; box-sizing: border-box; }
+  input { border: 1px solid #bbb; margin-bottom: 12px; }
+  button { border: 0; background: #1f4e79; color: #fff; cursor: pointer; } button:disabled { opacity: .6; cursor: default; }
+  #msg { margin-top: 14px; min-height: 1.5em; color: #555; } #msg.err { color: #b00020; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Testversion herunterladen</h1>
+  <p>Mit dem Passwort, das du bekommen hast. Danach die ZIP entpacken und die LIESMICH lesen.</p>
+  <form id="f">
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Passwort" required autofocus>
+    <button id="go" type="submit">Herunterladen</button>
+  </form>
+  <div id="msg"></div>
+</main>
+<script>
+const M = {"v":1,"rounds":600000,"salt":"I73Cm4ShY+FLHJyi6CtZbA==","iv":"exA6ZdEw5xjHjQgx","parts":["part-0.bin","part-1.bin","part-2.bin"],"size":88440341};
+const b64 = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+const msg = (t, err) => { const m = document.getElementById('msg'); m.textContent = t; m.className = err ? 'err' : ''; };
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = document.getElementById('go'); btn.disabled = true;
+  try {
+    msg('Prüfe Passwort …');
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(document.getElementById('pw').value.trim()), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(M.salt), iterations: M.rounds }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const buf = new Uint8Array(M.size); let off = 0;
+    for (let i = 0; i < M.parts.length; i++) {
+      msg('Lade Teil ' + (i + 1) + ' von ' + M.parts.length + ' …');
+      const r = await fetch(M.parts[i], { cache: 'no-store' });
+      if (!r.ok) throw new Error('Download fehlgeschlagen (' + r.status + ')');
+      const part = new Uint8Array(await r.arrayBuffer()); buf.set(part, off); off += part.length;
+    }
+    if (off !== M.size) throw new Error('Download unvollständig');
+    msg('Entschlüssele …');
+    let plain;
+    try { plain = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(M.iv) }, key, buf)); }
+    catch { throw new Error('Passwort falsch.'); }
+    const hlen = new DataView(plain.buffer).getUint32(0, true);
+    const head = JSON.parse(new TextDecoder().decode(plain.subarray(4, 4 + hlen)));
+    const blob = new Blob([plain.subarray(4 + hlen)], { type: 'application/zip' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = head.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    msg('Fertig: ' + head.name + ' liegt in deinen Downloads.');
+  } catch (err) { msg(err.message, true); }
+  btn.disabled = false;
+});
+</script>
+</body>
+</html>
