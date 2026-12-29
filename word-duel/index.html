@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Wortduell</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+:root {
+  --bg: #FAF7F2; --card: #fff; --text: #2B2622; --soft: #6E6258; --line: #EAE2D8;
+  --accent: #B5442F; --on-accent: #fff; --good: #2E7D4F; --warn: #A66A00; --sel: #F6C9BF;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #211A15; --card: #2C231C; --text: #F4EDE4; --soft: #B3A697; --line: #3B3129;
+    --accent: #F2907C; --on-accent: #211A15; --good: #7CCB9A; --warn: #E5B25A; --sel: #6B3A30;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main { max-width: 460px; margin: 0 auto; padding: 24px 16px 40px; }
+main.wide { max-width: 720px; }
+h1 { margin: 0 0 4px; font-size: 28px; }
+h2 { margin: 0 0 8px; font-size: 18px; }
+p { margin: 0 0 16px; }
+.soft { color: var(--soft); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+label { display: block; font-weight: 600; margin-bottom: 4px; }
+input {
+  width: 100%; padding: 12px; font: inherit; color: inherit; background: var(--bg);
+  border: 1px solid var(--line); border-radius: 10px;
+}
+button {
+  font: inherit; font-weight: 600; padding: 12px 20px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
+}
+button.quiet { background: none; color: var(--accent); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.row input { flex: 1 1 200px; width: auto; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.bar div { flex: 1; min-width: 0; }
+.bar div:last-child { text-align: right; }
+.name { display: block; font-size: 14px; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.points { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#clock { flex: 0 0 auto; font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#clock.low { color: var(--accent); }
+#current { height: 40px; text-align: center; font-size: 24px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+#current.good { color: var(--good); }
+#current.old { color: var(--warn); }
+#current.bad { color: var(--soft); text-decoration: line-through; }
+#board {
+  position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  width: min(100%, 62vh); margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer;
+}
+.tile {
+  aspect-ratio: 1; display: grid; place-items: center; font-size: 36px; font-weight: 700; text-transform: uppercase;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+}
+.tile.on { background: var(--sel); border-color: var(--accent); }
+#found { min-height: 48px; margin-top: 12px; text-align: center; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.columns .card { margin: 0; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { display: flex; justify-content: space-between; gap: 8px; }
+li.only { font-weight: 700; }
+#countdown {
+  position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); font-size: 120px; font-weight: 700;
+}
+footer { font-size: 13px; color: var(--soft); max-width: 460px; margin: 0 auto; padding: 0 16px 24px; }
+footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main id="main">
+  <section id="lobby">
+    <h1>Wortduell</h1>
+    <p class="soft">16 Buchstaben, 2 Minuten, gleiches Brett für beide. Wer mehr Punkte holt, gewinnt.</p>
+    <div class="card">
+      <label for="name">Dein Name</label>
+      <input id="name" maxlength="20" autocomplete="off">
+    </div>
+    <div class="card" id="invite" hidden>
+      <h2>Link an deinen Gegner schicken</h2>
+      <div class="row">
+        <input id="link" readonly aria-label="Link zum Duell">
+        <button id="copy">Kopieren</button>
+      </div>
+    </div>
+    <div class="card">
+      <p id="status" role="status">Wörter werden geladen …</p>
+      <div class="row">
+        <button id="go" hidden>Los geht’s</button>
+        <button id="offline" class="quiet" hidden>Ohne Live-Verbindung spielen</button>
+      </div>
+    </div>
+    <p class="soft">Wörter ab 3 Buchstaben: über benachbarte Felder ziehen (auch schräg, jedes Feld nur einmal) oder eintippen und Enter drücken. ß zählt als SS. Lange Wörter bringen deutlich mehr Punkte.</p>
+  </section>
+
+  <section id="game" hidden>
+    <div class="bar">
+      <div><span class="name" id="myName"></span><span class="points" id="myPoints">0</span></div>
+      <span id="clock">2:00</span>
+      <div><span class="name" id="theirName"></span><span class="points" id="theirPoints">0</span></div>
+    </div>
+    <div id="current"></div>
+    <div id="board"></div>
+    <div id="found" class="soft"></div>
+  </section>
+
+  <section id="result" hidden>
+    <h1 id="verdict"></h1>
+    <p id="standing" class="soft"></p>
+    <div class="row" style="margin-bottom:16px">
+      <button id="again">Revanche</button>
+      <button id="share" class="quiet">Ergebnis kopieren</button>
+    </div>
+    <p id="resultStatus" class="soft" role="status"></p>
+    <div class="columns" id="columns"></div>
+  </section>
+</main>
+<div id="countdown" hidden></div>
+<footer>Die beiden Browser verbinden sich direkt, vermittelt über den Dienst PeerJS; dabei werden IP-Adressen übertragen. Gespeichert wird nur dein Name in deinem Browser. <a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a></footer>
+
+<script src="peerjs.min.js"></script>
+<script>
+'use strict';
+const ROUND_SECONDS = 120;
+const POINTS = [0, 0, 0, 1, 2, 4, 7, 11, 16, 22, 30];
+// Letter weights: frequency in German words of 3-7 letters. No Q: useless without U.
+const WEIGHTS = { e: 151, t: 70, s: 70, r: 75, n: 75, a: 72, l: 54, i: 56, u: 42, g: 33, o: 38, h: 32, b: 28, m: 29,
+  k: 26, p: 20, d: 26, f: 19, c: 12, z: 12, 'ä': 10, w: 11, 'ü': 8, 'ö': 6, v: 5, y: 1, j: 2, x: 1 };
+const $ = id => document.getElementById(id);
+
+/* ---------- Board and words ---------- */
+let words = [];
+const NEIGHBOURS = Array.from({ length: 16 }, (_, a) => Array.from({ length: 16 }, (_, b) => b).filter(b =>
+  a !== b && Math.abs((a % 4) - (b % 4)) <= 1 && Math.abs((a >> 2) - (b >> 2)) <= 1));
+
+function randomFrom(seedText) {
+  let state = 2166136261;
+  for (const ch of seedText) state = Math.imul(state ^ ch.charCodeAt(0), 16777619);
+  return () => {
+    state = (state + 0x6D2B79F5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return (t ^ (t >>> 14)) >>> 0;
+  };
+}
+
+// First index in [from, to) whose letter at `depth` is >= code; shorter words sort first.
+function lowerBound(from, to, depth, code) {
+  while (from < to) {
+    const mid = (from + to) >> 1;
+    const letter = words[mid].length > depth ? words[mid].charCodeAt(depth) : -1;
+    if (letter < code) from = mid + 1; else to = mid;
+  }
+  return from;
+}
+
+function solve(tiles) {
+  const found = new Set();
+  const walk = (tile, used, depth, from, to) => {
+    const code = tiles[tile].charCodeAt(0);
+    from = lowerBound(from, to, depth, code);
+    to = lowerBound(from, to, depth, code + 1);
+    if (from === to) return;
+    if (words[from].length === depth + 1) found.add(words[from]);
+    for (const next of NEIGHBOURS[tile]) if (!(used & (1 << next))) walk(next, used | (1 << next), depth + 1, from, to);
+  };
+  for (let tile = 0; tile < 16; tile++) walk(tile, 1 << tile, 0, 0, words.length);
+  return found;
+}
+
+// Same seed gives the same board in both browsers. Takes the first board with plenty of words.
+function makeBoard(seed) {
+  const random = randomFrom(seed);
+  const bag = Object.entries(WEIGHTS).flatMap(([letter, weight]) => Array(weight).fill(letter));
+  let best = null;
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const tiles = Array.from({ length: 16 }, () => bag[random() % bag.length]);
+    const solutions = solve(tiles);
+    if (!best || solutions.size > best.solutions.size) best = { tiles, solutions };
+    if (solutions.size >= 150 && [...solutions].some(w => w.length >= 7)) break;
+  }
+  return best;
+}
+
+function findPath(text) {
+  const extend = path => {
+    if (path.length === text.length) return path;
+    const options = path.length ? NEIGHBOURS[path[path.length - 1]] : [...Array(16).keys()];
+    for (const tile of options) {
+      if (path.includes(tile) || board.tiles[tile] !== text[path.length]) continue;
+      const full = extend([...path, tile]);
+      if (full) return full;
+    }
+    return null;
+  };
+  return extend([]);
+}
+
+const score = list => list.reduce((sum, word) => sum + POINTS[word.length], 0);
+
+/* ---------- Round ---------- */
+let board = null, found = [], path = [], typed = '', dragging = false;
+let playing = false, live = false, round = 0, endsAt = 0, ticker = 0, countdownTimer = 0, resultTimer = 0;
+let theirPoints = 0, theirWords = null, wins = [0, 0], finished = false;
+
+function show(section) {
+  for (const id of ['lobby', 'game', 'result']) $(id).hidden = id !== section;
+  $('main').classList.toggle('wide', section === 'result');
+}
+
+function startRound(number, isLive) {
+  clearInterval(ticker); clearInterval(countdownTimer); clearTimeout(resultTimer);
+  round = number; live = isLive; playing = false; finished = false;
+  found = []; path = []; typed = ''; dragging = false; theirPoints = 0; theirWords = null;
+  board = makeBoard(room + ':' + number);
+  $('board').replaceChildren(...board.tiles.map(letter => {
+    const tile = document.createElement('div');
+    tile.className = 'tile';
+    tile.textContent = letter;
+    return tile;
+  }));
+  $('myName').textContent = myName();
+  $('theirName').textContent = live ? theirName : '';
+  $('theirPoints').textContent = live ? '0' : '';
+  $('myPoints').textContent = '0';
+  $('found').textContent = '';
+  $('current').textContent = '';
+  document.activeElement?.blur();
+  show('game');
+  let left = 3;
+  $('countdown').textContent = left;
+  $('countdown').hidden = false;
+  countdownTimer = setInterval(() => {
+    if (--left > 0) { $('countdown').textContent = left; return; }
+    clearInterval(countdownTimer);
+    $('countdown').hidden = true;
+    playing = true;
+    endsAt = Date.now() + ROUND_SECONDS * 1000;
+    tick();
+    ticker = setInterval(tick, 200);
+  }, 800);
+}
+
+function tick() {
+  const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+  $('clock').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+  $('clock').classList.toggle('low', left <= 10);
+  if (left === 0) endRound();
+}
+
+function endRound() {
+  clearInterval(ticker);
+  playing = false;
+  if (!live) return showResult();
+  send({ type: 'end', round, words: found });
+  if (theirWords || !connected()) return showResult();
+  $('current').className = '';
+  $('current').textContent = 'Zeit!';
+  resultTimer = setTimeout(showResult, 8000);
+}
+
+function flash(kind, text) {
+  $('current').className = kind;
+  $('current').textContent = text;
+}
+
+function submit(word) {
+  if (word.length < 3) return flash('', '');
+  if (found.includes(word)) return flash('old', word);
+  if (!board.solutions.has(word)) return flash('bad', word);
+  found.push(word);
+  flash('good', word + ' +' + POINTS[word.length]);
+  $('myPoints').textContent = score(found);
+  $('found').textContent = [...found].reverse().join(' · ');
+  if (live) send({ type: 'score', round, points: score(found) });
+}
+
+function paint() {
+  [...$('board').children].forEach((tile, i) => tile.classList.toggle('on', path.includes(i)));
+}
+
+// Only the inner circle of a tile counts, so diagonal moves do not catch the corner tiles.
+function tileAt(event, reach) {
+  const tiles = $('board').children;
+  for (let i = 0; i < tiles.length; i++) {
+    const box = tiles[i].getBoundingClientRect();
+    const distance = Math.hypot(event.clientX - box.left - box.width / 2, event.clientY - box.top - box.height / 2);
+    if (distance < box.width * reach) return i;
+  }
+  return -1;
+}
+
+$('board').addEventListener('pointerdown', event => {
+  if (!playing) return;
+  const tile = tileAt(event, 0.6);
+  if (tile < 0) return;
+  $('board').setPointerCapture(event.pointerId);
+  dragging = true; typed = ''; path = [tile];
+  flash('', board.tiles[tile]);
+  paint();
+});
+$('board').addEventListener('pointermove', event => {
+  if (!dragging || !playing) return;
+  // Fast drags skip tiles unless the in-between points are read too.
+  const points = event.getCoalescedEvents?.() ?? [];
+  for (const point of points.length ? points : [event]) {
+    const tile = tileAt(point, 0.42);
+    const last = path[path.length - 1];
+    if (tile < 0 || tile === last) continue;
+    if (tile === path[path.length - 2]) path.pop();
+    else if (!path.includes(tile) && NEIGHBOURS[last].includes(tile)) path.push(tile);
+  }
+  flash('', path.map(i => board.tiles[i]).join(''));
+  paint();
+});
+function release(event) {
+  if (!dragging) return;
+  dragging = false;
+  const word = path.map(i => board.tiles[i]).join('');
+  path = [];
+  paint();
+  if (playing && event.type === 'pointerup') submit(word); else flash('', '');
+}
+$('board').addEventListener('pointerup', release);
+$('board').addEventListener('pointercancel', release);
+
+document.addEventListener('keydown', event => {
+  if (!playing || dragging || event.ctrlKey || event.metaKey || event.altKey) return;
+  const key = event.key.toLowerCase();
+  if (key === 'enter') {
+    if (typed) submit(typed);
+    typed = '';
+  } else if (key === 'backspace') typed = typed.slice(0, -1);
+  else if (key === 'escape') typed = '';
+  else if (/^[a-zäöüß]$/.test(key)) typed = (typed + (key === 'ß' ? 'ss' : key)).slice(0, 16);
+  else return;
+  event.preventDefault();
+  if (key !== 'enter') flash('', typed);
+  path = typed ? findPath(typed) ?? [] : [];
+  paint();
+  path = [];
+});
+
+/* ---------- Result ---------- */
+function wordCard(title, list, isOnly) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  const heading = document.createElement('h2');
+  heading.textContent = title;
+  const items = document.createElement('ul');
+  for (const word of [...list].sort((a, b) => b.length - a.length || (a < b ? -1 : 1))) {
+    const item = document.createElement('li');
+    if (isOnly?.(word)) item.className = 'only';
+    const text = document.createElement('span');
+    text.textContent = word.toUpperCase();
+    const points = document.createElement('span');
+    points.textContent = POINTS[word.length];
+    item.append(text, points);
+    items.append(item);
+  }
+  card.append(heading, items);
+  return card;
+}
+
+function showResult() {
+  if (finished) return;
+  finished = true;
+  clearTimeout(resultTimer);
+  const mine = score(found), cards = [];
+  cards.push(wordCard(`${myName()}: ${mine} Punkte`, found, live && theirWords ? w => !theirWords.includes(w) : null));
+  if (live && theirWords) {
+    const theirs = score(theirWords);
+    if (mine > theirs) wins[0]++;
+    if (theirs > mine) wins[1]++;
+    $('verdict').textContent = mine === theirs ? 'Unentschieden!' : mine > theirs ? 'Gewonnen!' : `${theirName} gewinnt`;
+    $('standing').textContent = `Runde ${mine} : ${theirs} · Siege insgesamt ${wins[0]} : ${wins[1]}. Fett = hat nur einer gefunden.`;
+    cards.push(wordCard(`${theirName}: ${theirs} Punkte`, theirWords, w => !found.includes(w)));
+  } else {
+    $('verdict').textContent = `${mine} Punkte`;
+    $('standing').textContent = live ? `Von ${theirName} kam kein Ergebnis an.`
+      : 'Wer denselben Link öffnet und ohne Live-Verbindung spielt, bekommt genau dieses Brett.';
+  }
+  const missed = [...board.solutions].filter(w => !found.includes(w) && !theirWords?.includes(w))
+    .sort((a, b) => b.length - a.length || (a < b ? -1 : 1)).slice(0, 15);
+  cards.push(wordCard(`Übersehen (von ${board.solutions.size} möglichen)`, missed));
+  $('columns').replaceChildren(...cards);
+  $('again').textContent = live ? 'Revanche' : 'Zurück';
+  $('resultStatus').textContent = '';
+  show('result');
+}
+
+/* ---------- Connection ---------- */
+const params = new URLSearchParams(location.search);
+const invited = /^[a-z0-9]{10}$/.test(params.get('room') ?? '');
+const room = invited ? params.get('room')
+  : Array.from(crypto.getRandomValues(new Uint8Array(10)), n => 'abcdefghijkmnpqrstuvwxyz23456789'[n % 32]).join('');
+// The host keeps its role when the page is reloaded.
+const isHost = !invited || sessionStorage.getItem('word-duel-host') === room;
+const link = `${location.origin}${location.pathname}?room=${room}`;
+const hostId = 'remindery-word-duel-' + room;
+let peer = null, connection = null, theirName = 'Gegner', lastHeard = 0, attempt = null;
+
+const myName = () => $('name').value.trim() || (isHost ? 'Spieler 1' : 'Spieler 2');
+const connected = () => Boolean(connection?.open);
+const send = message => { if (connected()) connection.send(message); };
+
+function status(text) { $('status').textContent = text; }
+
+function refreshLobby() {
+  $('go').hidden = !connected();
+  $('offline').hidden = connected();
+  if (connected()) status(`${theirName} ist da.`);
+  else status(isHost ? 'Warte auf deinen Gegner … Lass diese Seite offen.' : 'Verbinde mit deinem Gegner …');
+}
+
+function adopt(next) {
+  next.on('open', () => {
+    if (connected() && connection !== next) {
+      next.send({ type: 'full' });
+      setTimeout(() => next.close(), 500);
+      return;
+    }
+    connection = next;
+    lastHeard = Date.now();
+    send({ type: 'hello', name: myName() });
+    refreshLobby();
+  });
+  next.on('data', message => { if (next === connection) receive(message); });
+  next.on('close', () => { if (next === connection) lost(); });
+  next.on('error', () => { if (next === connection) lost(); });
+}
+
+function lost() {
+  const old = connection;
+  connection = null;
+  old?.close();
+  refreshLobby();
+  if (!$('result').hidden && live) $('resultStatus').textContent = `${theirName} ist gerade nicht verbunden.`;
+  if (live && !playing && !finished && !$('game').hidden && $('countdown').hidden) showResult();
+}
+
+function receive(message) {
+  if (!message || typeof message !== 'object') return;
+  lastHeard = Date.now();
+  if (message.type === 'hello') {
+    theirName = String(message.name ?? '').slice(0, 20) || 'Gegner';
+    if (live) $('theirName').textContent = theirName;
+    refreshLobby();
+    if (!$('result').hidden) $('resultStatus').textContent = '';
+  } else if (message.type === 'go' && isHost) hostStart();
+  else if (message.type === 'start' && !isHost && Number.isInteger(message.round)) startRound(message.round, true);
+  else if (message.type === 'score' && live && message.round === round) {
+    theirPoints = Number(message.points) || 0;
+    $('theirPoints').textContent = theirPoints;
+  } else if (message.type === 'end' && live && message.round === round && Array.isArray(message.words)) {
+    theirWords = [...new Set(message.words)].filter(word => board.solutions.has(word));
+    $('theirPoints').textContent = score(theirWords);
+    if (!playing && $('countdown').hidden) showResult();
+  } else if (message.type === 'full') {
+    connection = null;
+    refreshLobby();
+    status('In diesem Duell sind schon zwei Spieler. Öffne die Seite ohne Link für ein eigenes Duell.');
+  }
+}
+
+let liveRound = Date.now() % 1e9;   // never repeats a board after a reload
+function hostStart() {
+  // Both players may press the button at the same moment: one start is enough.
+  if (live && !finished && !$('game').hidden) return;
+  if (!connected()) return;
+  liveRound++;
+  send({ type: 'start', round: liveRound });
+  startRound(liveRound, true);
+}
+
+function requestStart() {
+  if (isHost) hostStart(); else send({ type: 'go' });
+}
+
+function connectToHost() {
+  if (isHost || connected() || !peer?.open) return;
+  attempt?.close();
+  attempt = peer.connect(hostId, { reliable: true });
+  adopt(attempt);
+}
+
+function openPeer() {
+  peer = isHost ? new Peer(hostId) : new Peer();
+  peer.on('open', () => { refreshLobby(); connectToHost(); });
+  peer.on('connection', adopt);
+  peer.on('disconnected', () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 2000));
+  peer.on('error', error => {
+    if (error.type === 'peer-unavailable') {
+      if (!connected()) status('Dein Gegner hat die Seite gerade nicht offen. Ich versuche es weiter …');
+    } else if (peer.destroyed || error.type === 'unavailable-id') {
+      peer.destroy();
+      setTimeout(openPeer, 3000);
+    } else if (!connected()) status('Die Live-Verbindung klappt gerade nicht. Ich versuche es weiter …');
+  });
+}
+
+setInterval(() => {
+  if (!connected()) return;
+  send({ type: 'ping' });
+  if (Date.now() - lastHeard > 15000) lost();
+}, 3000);
+addEventListener('pagehide', () => connection?.close());
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && peer && !peer.destroyed && peer.disconnected) peer.reconnect();
+});
+
+/* ---------- Buttons and start ---------- */
+async function copy(text, button) {
+  const label = button.textContent;
+  try { await navigator.clipboard.writeText(text); button.textContent = 'Kopiert'; }
+  catch { button.textContent = 'Bitte von Hand kopieren'; }
+  setTimeout(() => { button.textContent = label; }, 1500);
+}
+$('name').value = localStorage.getItem('word-duel-name') ?? '';
+$('name').addEventListener('change', () => {
+  localStorage.setItem('word-duel-name', $('name').value.trim());
+  send({ type: 'hello', name: myName() });
+});
+$('link').addEventListener('focus', () => $('link').select());
+$('copy').addEventListener('click', () => copy(link, $('copy')));
+$('go').addEventListener('click', requestStart);
+$('offline').addEventListener('click', () => startRound(0, false));
+$('again').addEventListener('click', () => {
+  if (live && connected()) requestStart();
+  else { refreshLobby(); show('lobby'); }
+});
+$('share').addEventListener('click', () => copy(
+  live && theirWords ? `Wortduell: ${myName()} ${score(found)} : ${score(theirWords)} ${theirName}`
+    : `Wortduell: ${score(found)} Punkte mit ${found.length} Wörtern. Schaffst du mehr? ${link}`, $('share')));
+
+(async () => {
+  if (isHost) {
+    sessionStorage.setItem('word-duel-host', room);
+    history.replaceState(null, '', link);
+    $('link').value = link;
+    $('invite').hidden = false;
+  }
+  try {
+    const response = await fetch('words.txt');
+    if (!response.ok) throw new Error(response.status);
+    words = (await response.text()).split(/\r?\n/);
+  } catch {
+    status('Die Wortliste konnte nicht geladen werden. Bitte die Seite neu laden.');
+    return;
+  }
+  refreshLobby();
+  openPeer();
+  if (!isHost) setInterval(connectToHost, 10000);
+})();
+</script>
+</body>
+</html>
