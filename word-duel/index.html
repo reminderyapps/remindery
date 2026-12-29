@@ -67,6 +67,10 @@ button.quiet { background: none; color: var(--accent); }
 #side h2 { margin: 0; }
 #mute { padding: 6px 12px; font-size: 14px; }
 #mute, #foundTitle { white-space: nowrap; }
+.tile span { position: relative; z-index: 1; }  /* letters stay above the line */
+#line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--accent); opacity: .5; }
+#line polyline { fill: none; stroke: currentColor; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+#line circle { fill: currentColor; }
 #found { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 16px; align-content: start; }
 #found li { padding: 4px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 #found li span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -90,6 +94,9 @@ li.only { font-weight: 700; }
 #countdown {
   position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); font-size: 120px; font-weight: 700;
 }
+.time { border: 0; margin: 0 0 16px; padding: 0; }
+.time legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
+.time button { padding: 8px 12px; margin-right: 4px; }
 footer { font-size: 13px; color: var(--soft); max-width: 460px; margin: 0 auto; padding: 0 16px 24px; }
 footer a { color: inherit; }
 </style>
@@ -98,7 +105,7 @@ footer a { color: inherit; }
 <main id="main">
   <section id="lobby">
     <h1>Wortduell</h1>
-    <p class="soft">16 Buchstaben, 2 Minuten, gleiches Brett für beide. Wer mehr Punkte holt, gewinnt.</p>
+    <p class="soft">16 Buchstaben, gleiches Brett für beide. Wer mehr Punkte holt, gewinnt.</p>
     <div class="card">
       <label for="name">Dein Name</label>
       <input id="name" maxlength="20" autocomplete="off">
@@ -111,6 +118,7 @@ footer a { color: inherit; }
       </div>
     </div>
     <div class="card">
+      <fieldset class="time"><legend>Rundenzeit</legend></fieldset>
       <p id="status" role="status">Wörter werden geladen …</p>
       <div class="row">
         <button id="go" hidden>Los geht’s</button>
@@ -124,7 +132,7 @@ footer a { color: inherit; }
     <div>
     <div class="bar">
       <div><span class="name" id="myName"></span><span class="points" id="myPoints">0</span></div>
-      <span id="clock">2:00</span>
+      <span id="clock"></span>
       <div><span class="name" id="theirName"></span><span class="points" id="theirPoints">0</span></div>
     </div>
     <div id="current"></div>
@@ -145,22 +153,52 @@ footer a { color: inherit; }
       <button id="again">Revanche</button>
       <button id="share" class="quiet">Ergebnis kopieren</button>
     </div>
+    <fieldset class="time"><legend>Rundenzeit für die nächste Runde</legend></fieldset>
     <p id="resultStatus" class="soft" role="status"></p>
     <div class="columns" id="columns"></div>
   </section>
 </main>
 <div id="countdown" hidden></div>
-<footer>Die beiden Browser verbinden sich direkt, vermittelt über den Dienst PeerJS; dabei werden IP-Adressen übertragen. Gespeichert werden nur dein Name und die Toneinstellung in deinem Browser. <a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a></footer>
+<footer>Die beiden Browser verbinden sich direkt, vermittelt über den Dienst PeerJS; dabei werden IP-Adressen übertragen. Gespeichert werden nur dein Name, Rundenzeit und Toneinstellung in deinem Browser. <a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a></footer>
 
 <script src="peerjs.min.js"></script>
 <script>
 'use strict';
-const ROUND_SECONDS = 120;
+const TIMES = [60, 90, 120, 180];
+const DEFAULT_SECONDS = 90;
 const POINTS = [0, 0, 0, 1, 2, 4, 7, 11, 16, 22, 30];
 // Letter weights: frequency in German words of 3-7 letters. No Q: useless without U.
 const WEIGHTS = { e: 151, t: 70, s: 70, r: 75, n: 75, a: 72, l: 54, i: 56, u: 42, g: 33, o: 38, h: 32, b: 28, m: 29,
   k: 26, p: 20, d: 26, f: 19, c: 12, z: 12, 'ä': 10, w: 11, 'ü': 8, 'ö': 6, v: 5, y: 1, j: 2, x: 1 };
 const $ = id => document.getElementById(id);
+
+/* ---------- Round length ---------- */
+let seconds = DEFAULT_SECONDS;
+const stored = Number(localStorage.getItem('word-duel-seconds'));
+if (TIMES.includes(stored)) seconds = stored;
+function setSeconds(value) {
+  if (!TIMES.includes(value)) return;
+  seconds = value;
+  for (const button of document.querySelectorAll('.time button')) {
+    const active = Number(button.value) === seconds;
+    button.classList.toggle('quiet', !active);
+    button.setAttribute('aria-pressed', active);
+  }
+}
+for (const group of document.querySelectorAll('.time')) {
+  for (const value of TIMES) {
+    const button = document.createElement('button');
+    button.value = value;
+    button.textContent = value + ' s';
+    button.addEventListener('click', () => {
+      setSeconds(value);
+      localStorage.setItem('word-duel-seconds', value);
+      send({ type: 'time', seconds });
+    });
+    group.append(button);
+  }
+}
+setSeconds(seconds);
 
 /* ---------- Board and words ---------- */
 let words = [];
@@ -292,13 +330,17 @@ function startRound(number, isLive) {
   $('board').replaceChildren(...board.tiles.map(letter => {
     const tile = document.createElement('div');
     tile.className = 'tile';
-    tile.textContent = letter;
+    const label = document.createElement('span');
+    label.textContent = letter;
+    tile.append(label);
     return tile;
   }));
+  $('board').insertAdjacentHTML('beforeend', '<svg id="line" aria-hidden="true"><circle r="0"/><polyline/></svg>');
   $('myName').textContent = myName();
   $('theirName').textContent = live ? theirName : '';
   $('theirPoints').textContent = live ? '0' : '';
   $('myPoints').textContent = '0';
+  showClock(seconds);
   $('found').replaceChildren();
   $('foundTitle').textContent = 'Deine Wörter';
   $('current').textContent = '';
@@ -314,16 +356,20 @@ function startRound(number, isLive) {
     $('countdown').hidden = true;
     playing = true;
     sound.start();
-    endsAt = Date.now() + ROUND_SECONDS * 1000;
+    endsAt = Date.now() + seconds * 1000;
     tick();
     ticker = setInterval(tick, 200);
   }, 800);
 }
 
-function tick() {
-  const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+function showClock(left) {
   $('clock').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
   $('clock').classList.toggle('low', left <= 10);
+}
+
+function tick() {
+  const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+  showClock(left);
   if (left !== lastSecond && left > 0 && left <= 10) sound.hurry();
   lastSecond = left;
   if (left === 0) endRound();
@@ -361,12 +407,18 @@ function submit(word) {
 }
 
 function paint() {
-  [...$('board').children].forEach((tile, i) => tile.classList.toggle('on', path.includes(i)));
+  const tiles = $('board').querySelectorAll('.tile');
+  tiles.forEach((tile, i) => tile.classList.toggle('on', path.includes(i)));
+  const centers = path.map(i => [tiles[i].offsetLeft + tiles[i].offsetWidth / 2, tiles[i].offsetTop + tiles[i].offsetHeight / 2]);
+  const start = $('line').querySelector('circle');
+  start.setAttribute('r', centers.length ? 12 : 0);
+  if (centers.length) { start.setAttribute('cx', centers[0][0]); start.setAttribute('cy', centers[0][1]); }
+  $('line').querySelector('polyline').setAttribute('points', centers.join(' '));
 }
 
 // Only the inner circle of a tile counts, so diagonal moves do not catch the corner tiles.
 function tileAt(event, reach) {
-  const tiles = $('board').children;
+  const tiles = $('board').querySelectorAll('.tile');
   for (let i = 0; i < tiles.length; i++) {
     const box = tiles[i].getBoundingClientRect();
     const distance = Math.hypot(event.clientX - box.left - box.width / 2, event.clientY - box.top - box.height / 2);
@@ -514,6 +566,7 @@ function adopt(next) {
     connection = next;
     lastHeard = Date.now();
     send({ type: 'hello', name: myName() });
+    if (isHost) send({ type: 'time', seconds });
     refreshLobby();
   });
   next.on('data', message => { if (next === connection) receive(message); });
@@ -538,8 +591,9 @@ function receive(message) {
     if (live) $('theirName').textContent = theirName;
     refreshLobby();
     if (!$('result').hidden) $('resultStatus').textContent = '';
-  } else if (message.type === 'go' && isHost) hostStart();
-  else if (message.type === 'start' && !isHost && Number.isInteger(message.round)) startRound(message.round, true);
+  } else if (message.type === 'time') { if ($('game').hidden) setSeconds(message.seconds); }
+  else if (message.type === 'go' && isHost) hostStart();
+  else if (message.type === 'start' && !isHost && Number.isInteger(message.round)) { setSeconds(message.seconds); startRound(message.round, true); }
   else if (message.type === 'score' && live && message.round === round) {
     theirPoints = Number(message.points) || 0;
     $('theirPoints').textContent = theirPoints;
@@ -560,7 +614,7 @@ function hostStart() {
   if (live && !finished && !$('game').hidden) return;
   if (!connected()) return;
   liveRound++;
-  send({ type: 'start', round: liveRound });
+  send({ type: 'start', round: liveRound, seconds });
   startRound(liveRound, true);
 }
 
@@ -631,7 +685,7 @@ $('again').addEventListener('click', () => {
 });
 $('share').addEventListener('click', () => copy(
   live && theirWords ? `Wortduell: ${myName()} ${score(found)} : ${score(theirWords)} ${theirName}`
-    : `Wortduell: ${score(found)} Punkte mit ${found.length} Wörtern. Schaffst du mehr? ${link}`, $('share')));
+    : `Wortduell: ${score(found)} Punkte mit ${found.length} Wörtern in ${seconds} Sekunden. Schaffst du mehr? ${link}`, $('share')));
 
 (async () => {
   if (isHost) {
