@@ -62,7 +62,26 @@ button.quiet { background: none; color: var(--accent); }
   background: var(--card); border: 1px solid var(--line); border-radius: 14px;
 }
 .tile.on { background: var(--sel); border-color: var(--accent); }
-#found { min-height: 48px; margin-top: 12px; text-align: center; }
+#side { margin-top: 16px; }
+#side .bar { margin-bottom: 8px; }
+#side h2 { margin: 0; }
+#mute { padding: 6px 12px; font-size: 14px; }
+#mute, #foundTitle { white-space: nowrap; }
+#found { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 16px; align-content: start; }
+#found li { padding: 4px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+#found li span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
+#found li:first-child { color: var(--good); font-weight: 700; }
+@media (min-width: 720px) {
+  main.play { max-width: 760px; }
+  #game { display: grid; grid-template-columns: minmax(0, 428px) minmax(0, 1fr); gap: 24px; }
+  #side { margin: 0; position: relative; }
+  #side .card { position: absolute; inset: 0; margin: 0; display: flex; flex-direction: column; }
+  #found { flex: 1; overflow-y: auto; grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #found li:first-child { animation: arrive .25s ease-out; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(-8px); } }
+}
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
 .columns .card { margin: 0; }
 ul { list-style: none; margin: 0; padding: 0; }
@@ -102,6 +121,7 @@ footer a { color: inherit; }
   </section>
 
   <section id="game" hidden>
+    <div>
     <div class="bar">
       <div><span class="name" id="myName"></span><span class="points" id="myPoints">0</span></div>
       <span id="clock">2:00</span>
@@ -109,7 +129,13 @@ footer a { color: inherit; }
     </div>
     <div id="current"></div>
     <div id="board"></div>
-    <div id="found" class="soft"></div>
+    </div>
+    <div id="side">
+      <div class="card">
+        <div class="bar"><h2 id="foundTitle"></h2><button id="mute" class="quiet"></button></div>
+        <ul id="found"></ul>
+      </div>
+    </div>
   </section>
 
   <section id="result" hidden>
@@ -124,7 +150,7 @@ footer a { color: inherit; }
   </section>
 </main>
 <div id="countdown" hidden></div>
-<footer>Die beiden Browser verbinden sich direkt, vermittelt über den Dienst PeerJS; dabei werden IP-Adressen übertragen. Gespeichert wird nur dein Name in deinem Browser. <a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a></footer>
+<footer>Die beiden Browser verbinden sich direkt, vermittelt über den Dienst PeerJS; dabei werden IP-Adressen übertragen. Gespeichert werden nur dein Name und die Toneinstellung in deinem Browser. <a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a></footer>
 
 <script src="peerjs.min.js"></script>
 <script>
@@ -206,14 +232,56 @@ function findPath(text) {
 
 const score = list => list.reduce((sum, word) => sum + POINTS[word.length], 0);
 
+/* ---------- Sound ---------- */
+let audio = null, muted = localStorage.getItem('word-duel-muted') === '1';
+// Soft attack and release, so no tone starts or ends with a click.
+function tone(frequency, delay, length, volume = 0.12, shape = 'sine') {
+  if (muted || audio?.state !== 'running') return;
+  const start = audio.currentTime + delay;
+  const source = audio.createOscillator(), gain = audio.createGain();
+  source.type = shape;
+  source.frequency.value = frequency;
+  gain.gain.setValueAtTime(0, start);
+  gain.gain.linearRampToValueAtTime(volume, start + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+  source.connect(gain).connect(audio.destination);
+  source.start(start);
+  source.stop(start + length + 0.03);
+}
+const sound = {
+  // Longer words sound higher, from 5 letters on with a third note.
+  good(length) {
+    const base = 523 * 2 ** ((length - 3) / 6);
+    tone(base, 0, 0.18);
+    tone(base * 1.25, 0.08, 0.22);
+    if (length >= 5) tone(base * 1.5, 0.16, 0.35);
+  },
+  old() { tone(330, 0, 0.12, 0.1); tone(330, 0.12, 0.14, 0.1); },
+  bad() { tone(196, 0, 0.22, 0.12, 'triangle'); },
+  count() { tone(440, 0, 0.15); },
+  start() { tone(880, 0, 0.35); },
+  hurry() { tone(660, 0, 0.08, 0.06); },
+  time() { tone(523, 0, 0.3); tone(392, 0.18, 0.5); },
+  win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.7 + i * 0.12, 0.4)); },
+  lose() { [392, 330, 262].forEach((f, i) => tone(f, 0.7 + i * 0.18, 0.4)); },
+  draw() { tone(440, 0.7, 0.3); tone(440, 0.95, 0.4); },
+};
+// Browsers allow sound only after a click, tap or key press.
+function wakeAudio() {
+  audio ??= new AudioContext();
+  if (audio.state !== 'running') audio.resume().catch(() => {});
+}
+for (const type of ['pointerdown', 'pointerup', 'keydown']) document.addEventListener(type, wakeAudio, true);
+
 /* ---------- Round ---------- */
 let board = null, found = [], path = [], typed = '', dragging = false;
-let playing = false, live = false, round = 0, endsAt = 0, ticker = 0, countdownTimer = 0, resultTimer = 0;
+let playing = false, live = false, round = 0, endsAt = 0, ticker = 0, countdownTimer = 0, resultTimer = 0, lastSecond = 0;
 let theirPoints = 0, theirWords = null, wins = [0, 0], finished = false;
 
 function show(section) {
   for (const id of ['lobby', 'game', 'result']) $(id).hidden = id !== section;
   $('main').classList.toggle('wide', section === 'result');
+  $('main').classList.toggle('play', section === 'game');
 }
 
 function startRound(number, isLive) {
@@ -231,18 +299,21 @@ function startRound(number, isLive) {
   $('theirName').textContent = live ? theirName : '';
   $('theirPoints').textContent = live ? '0' : '';
   $('myPoints').textContent = '0';
-  $('found').textContent = '';
+  $('found').replaceChildren();
+  $('foundTitle').textContent = 'Deine Wörter';
   $('current').textContent = '';
   document.activeElement?.blur();
   show('game');
   let left = 3;
   $('countdown').textContent = left;
   $('countdown').hidden = false;
+  sound.count();
   countdownTimer = setInterval(() => {
-    if (--left > 0) { $('countdown').textContent = left; return; }
+    if (--left > 0) { $('countdown').textContent = left; sound.count(); return; }
     clearInterval(countdownTimer);
     $('countdown').hidden = true;
     playing = true;
+    sound.start();
     endsAt = Date.now() + ROUND_SECONDS * 1000;
     tick();
     ticker = setInterval(tick, 200);
@@ -253,12 +324,15 @@ function tick() {
   const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
   $('clock').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
   $('clock').classList.toggle('low', left <= 10);
+  if (left !== lastSecond && left > 0 && left <= 10) sound.hurry();
+  lastSecond = left;
   if (left === 0) endRound();
 }
 
 function endRound() {
   clearInterval(ticker);
   playing = false;
+  sound.time();
   if (!live) return showResult();
   send({ type: 'end', round, words: found });
   if (theirWords || !connected()) return showResult();
@@ -274,12 +348,15 @@ function flash(kind, text) {
 
 function submit(word) {
   if (word.length < 3) return flash('', '');
-  if (found.includes(word)) return flash('old', word);
-  if (!board.solutions.has(word)) return flash('bad', word);
+  if (found.includes(word)) { sound.old(); return flash('old', word); }
+  if (!board.solutions.has(word)) { sound.bad(); return flash('bad', word); }
   found.push(word);
   flash('good', word + ' +' + POINTS[word.length]);
   $('myPoints').textContent = score(found);
-  $('found').textContent = [...found].reverse().join(' · ');
+  $('found').prepend(wordItem(word));
+  $('found').scrollTop = 0;
+  $('foundTitle').textContent = `Deine Wörter (${found.length})`;
+  sound.good(word.length);
   if (live) send({ type: 'score', round, points: score(found) });
 }
 
@@ -350,6 +427,16 @@ document.addEventListener('keydown', event => {
 });
 
 /* ---------- Result ---------- */
+function wordItem(word) {
+  const item = document.createElement('li');
+  const text = document.createElement('span');
+  text.textContent = word.toUpperCase();
+  const points = document.createElement('span');
+  points.textContent = POINTS[word.length];
+  item.append(text, points);
+  return item;
+}
+
 function wordCard(title, list, isOnly) {
   const card = document.createElement('div');
   card.className = 'card';
@@ -357,13 +444,8 @@ function wordCard(title, list, isOnly) {
   heading.textContent = title;
   const items = document.createElement('ul');
   for (const word of [...list].sort((a, b) => b.length - a.length || (a < b ? -1 : 1))) {
-    const item = document.createElement('li');
+    const item = wordItem(word);
     if (isOnly?.(word)) item.className = 'only';
-    const text = document.createElement('span');
-    text.textContent = word.toUpperCase();
-    const points = document.createElement('span');
-    points.textContent = POINTS[word.length];
-    item.append(text, points);
     items.append(item);
   }
   card.append(heading, items);
@@ -380,6 +462,7 @@ function showResult() {
     const theirs = score(theirWords);
     if (mine > theirs) wins[0]++;
     if (theirs > mine) wins[1]++;
+    sound[mine === theirs ? 'draw' : mine > theirs ? 'win' : 'lose']();
     $('verdict').textContent = mine === theirs ? 'Unentschieden!' : mine > theirs ? 'Gewonnen!' : `${theirName} gewinnt`;
     $('standing').textContent = `Runde ${mine} : ${theirs} · Siege insgesamt ${wins[0]} : ${wins[1]}. Fett = hat nur einer gefunden.`;
     cards.push(wordCard(`${theirName}: ${theirs} Punkte`, theirWords, w => !found.includes(w)));
@@ -528,6 +611,15 @@ $('name').value = localStorage.getItem('word-duel-name') ?? '';
 $('name').addEventListener('change', () => {
   localStorage.setItem('word-duel-name', $('name').value.trim());
   send({ type: 'hello', name: myName() });
+});
+function showMute() { $('mute').textContent = muted ? 'Ton aus' : 'Ton an'; }
+showMute();
+$('mute').addEventListener('click', () => {
+  muted = !muted;
+  localStorage.setItem('word-duel-muted', muted ? '1' : '0');
+  showMute();
+  sound.count();
+  $('mute').blur();
 });
 $('link').addEventListener('focus', () => $('link').select());
 $('copy').addEventListener('click', () => copy(link, $('copy')));
