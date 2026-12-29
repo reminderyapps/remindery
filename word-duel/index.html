@@ -61,6 +61,10 @@ button.quiet { background: none; color: var(--accent); }
   aspect-ratio: 1; display: grid; place-items: center; font-size: 36px; font-weight: 700; text-transform: uppercase;
   background: var(--card); border: 1px solid var(--line); border-radius: 14px;
 }
+.tile { position: relative; }
+.tile small { position: absolute; right: 8px; bottom: 4px; font-size: 13px; font-weight: 600; color: var(--soft); }
+.tile.special { border: 2px solid var(--good); }
+.tile.special span { font-size: 24px; }
 .tile.on { background: var(--sel); border-color: var(--accent); }
 #side { margin-top: 16px; }
 #side .bar { margin-bottom: 8px; }
@@ -92,8 +96,10 @@ ul { list-style: none; margin: 0; padding: 0; }
 li { display: flex; justify-content: space-between; gap: 8px; }
 li.only { font-weight: 700; }
 #countdown {
-  position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); font-size: 120px; font-weight: 700;
+  position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: var(--bg); font-size: 120px; font-weight: 700;
+  align-content: center; text-align: center; line-height: 1.2;
 }
+#hint { min-height: 56px; padding: 0 16px; font-size: 20px; font-weight: 600; }
 .time { border: 0; margin: 0 0 16px; padding: 0; }
 .time legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
 .time button { padding: 8px 12px; margin-right: 4px; }
@@ -125,7 +131,9 @@ footer a { color: inherit; }
         <button id="offline" class="quiet" hidden>Ohne Live-Verbindung spielen</button>
       </div>
     </div>
-    <p class="soft">Wörter ab 3 Buchstaben: über benachbarte Felder ziehen (auch schräg, jedes Feld nur einmal) oder eintippen und Enter drücken. ß zählt als SS. Lange Wörter bringen deutlich mehr Punkte.</p>
+    <p class="soft">Wörter ab 3 Buchstaben: über benachbarte Felder ziehen (auch schräg, jedes Feld nur einmal) oder eintippen und Enter drücken. ß zählt als SS.</p>
+    <p class="soft">Jeder Buchstabe hat einen Punktwert, seltene zählen mehr. Lange Wörter geben Bonus: 5 Buchstaben × 1,5, 6 und 7 × 2, ab 8 × 2,5.</p>
+    <p class="soft">In vielen Runden gibt es ein grünes Spezialfeld: ST (beide Buchstaben zusammen), A/O (einer von beiden), VER- (nur am Wortanfang) oder -UNG (nur am Wortende).</p>
   </section>
 
   <section id="game" hidden>
@@ -158,7 +166,7 @@ footer a { color: inherit; }
     <div class="columns" id="columns"></div>
   </section>
 </main>
-<div id="countdown" hidden></div>
+<div id="countdown" hidden><div id="count"></div><div id="hint"></div></div>
 <footer>Die beiden Browser verbinden sich direkt, vermittelt über den Dienst PeerJS; dabei werden IP-Adressen übertragen. Gespeichert werden nur dein Name, Rundenzeit und Toneinstellung in deinem Browser. <a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a></footer>
 
 <script src="peerjs.min.js"></script>
@@ -166,7 +174,22 @@ footer a { color: inherit; }
 'use strict';
 const TIMES = [60, 90, 120, 180];
 const DEFAULT_SECONDS = 90;
-const POINTS = [0, 0, 0, 1, 2, 4, 7, 11, 16, 22, 30];
+const VERSION = 2;   // both browsers need the same rules, or the boards differ
+const VALUES = { e: 1, n: 1, s: 1, i: 1, r: 1, t: 1, u: 1, a: 1, d: 1, h: 2, g: 2, l: 2, o: 2, m: 3, b: 3, w: 3, z: 3,
+  c: 4, f: 4, k: 4, p: 4, 'ä': 6, j: 6, 'ü': 6, v: 6, 'ö': 8, x: 8, y: 10 };
+const lengthBonus = length => length >= 8 ? 2.5 : length >= 6 ? 2 : length === 5 ? 1.5 : 1;
+const SPECIALS = {
+  pair: ['st', 'ch', 'sch', 'ei', 'ie', 'au', 'ck', 'sp', 'pf', 'tz', 'eu', 'ss'],
+  either: ['a/o', 'e/i', 'b/l', 'm/n', 'r/t', 'k/g', 'u/ü', 'h/s', 'd/f'],
+  start: ['ver', 'be', 'ge', 'aus', 'un', 'ab', 'an', 'ein', 'vor', 'auf'],
+  end: ['ung', 'er', 'en', 'ig', 'est', 'te', 'ten', 'lich', 'in'],
+};
+const HINTS = {
+  pair: label => `${label}: beide Buchstaben zusammen`,
+  either: label => `${label}: einer von beiden`,
+  start: label => `${label} geht nur am Wortanfang`,
+  end: label => `${label} geht nur am Wortende`,
+};
 // Letter weights: frequency in German words of 3-7 letters. No Q: useless without U.
 const WEIGHTS = { e: 151, t: 70, s: 70, r: 75, n: 75, a: 72, l: 54, i: 56, u: 42, g: 33, o: 38, h: 32, b: 28, m: 29,
   k: 26, p: 20, d: 26, f: 19, c: 12, z: 12, 'ä': 10, w: 11, 'ü': 8, 'ö': 6, v: 5, y: 1, j: 2, x: 1 };
@@ -216,6 +239,14 @@ function randomFrom(seedText) {
   };
 }
 
+const sumOf = text => [...text].reduce((sum, letter) => sum + VALUES[letter], 0);
+const letterTile = letter => ({ label: letter, options: [letter], value: VALUES[letter] });
+function specialTile(kind, text) {
+  if (kind === 'either') return { kind, label: text, options: text.split('/'), value: 10 };
+  const label = kind === 'start' ? text + '-' : kind === 'end' ? '-' + text : text;
+  return { kind, label, options: [text], value: sumOf(text) + (kind === 'pair' ? 3 : 5) };
+}
+
 // First index in [from, to) whose letter at `depth` is >= code; shorter words sort first.
 function lowerBound(from, to, depth, code) {
   while (from < to) {
@@ -226,49 +257,78 @@ function lowerBound(from, to, depth, code) {
   return from;
 }
 
+// All words on the board with their points. With several ways to a word, the best one counts.
 function solve(tiles) {
-  const found = new Set();
-  const walk = (tile, used, depth, from, to) => {
-    const code = tiles[tile].charCodeAt(0);
-    from = lowerBound(from, to, depth, code);
-    to = lowerBound(from, to, depth, code + 1);
-    if (from === to) return;
-    if (words[from].length === depth + 1) found.add(words[from]);
-    for (const next of NEIGHBOURS[tile]) if (!(used & (1 << next))) walk(next, used | (1 << next), depth + 1, from, to);
+  const found = new Map(), special = new Set();
+  const walk = (index, used, depth, from, to, sum, isSpecial) => {
+    const tile = tiles[index];
+    if (tile.kind === 'start' && depth > 0) return;
+    sum += tile.value;
+    isSpecial ||= Boolean(tile.kind);
+    for (const option of tile.options) {
+      let low = from, high = to, length = depth;
+      for (let i = 0; i < option.length && low < high; i++, length++) {
+        low = lowerBound(low, high, length, option.charCodeAt(i));
+        high = lowerBound(low, high, length, option.charCodeAt(i) + 1);
+      }
+      if (low === high) continue;
+      if (words[low].length === length) {
+        found.set(words[low], Math.max(found.get(words[low]) ?? 0, Math.round(sum * lengthBonus(length))));
+        if (isSpecial) special.add(words[low]);
+      }
+      if (tile.kind === 'end') continue;
+      for (const next of NEIGHBOURS[index]) {
+        if (!(used & (1 << next))) walk(next, used | (1 << next), length, low, high, sum, isSpecial);
+      }
+    }
   };
-  for (let tile = 0; tile < 16; tile++) walk(tile, 1 << tile, 0, 0, words.length);
-  return found;
+  for (let index = 0; index < 16; index++) walk(index, 1 << index, 0, 0, words.length, 0, false);
+  return { solutions: found, special: special.size };
 }
 
 // Same seed gives the same board in both browsers. Takes the first board with plenty of words.
 function makeBoard(seed) {
   const random = randomFrom(seed);
   const bag = Object.entries(WEIGHTS).flatMap(([letter, weight]) => Array(weight).fill(letter));
+  // 4 of 10 rounds are plain, the others have one special tile.
+  const kind = ['pair', 'pair', 'pair', 'either', 'start', 'end'][random() % 10];
+  const minSpecial = kind ? 10 : 0;
   let best = null;
-  for (let attempt = 0; attempt < 60; attempt++) {
-    const tiles = Array.from({ length: 16 }, () => bag[random() % bag.length]);
-    const solutions = solve(tiles);
-    if (!best || solutions.size > best.solutions.size) best = { tiles, solutions };
-    if (solutions.size >= 150 && [...solutions].some(w => w.length >= 7)) break;
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const tiles = Array.from({ length: 16 }, () => letterTile(bag[random() % bag.length]));
+    if (kind) tiles[random() % 16] = specialTile(kind, SPECIALS[kind][random() % SPECIALS[kind].length]);
+    const { solutions, special } = solve(tiles);
+    const quality = Math.min(solutions.size, 150) + 10 * Math.min(special, minSpecial);
+    if (!best || quality > best.quality) best = { tiles, solutions, special, quality, kind };
+    if (quality >= 150 + 10 * minSpecial && [...solutions.keys()].some(w => w.length >= 7)) {
+      best = { tiles, solutions, special, quality, kind };
+      break;
+    }
   }
   return best;
 }
 
+// Tiles that spell the text. While typing, the last tile may be spelled only in part.
 function findPath(text) {
-  const extend = path => {
-    if (path.length === text.length) return path;
-    const options = path.length ? NEIGHBOURS[path[path.length - 1]] : [...Array(16).keys()];
-    for (const tile of options) {
-      if (path.includes(tile) || board.tiles[tile] !== text[path.length]) continue;
-      const full = extend([...path, tile]);
-      if (full) return full;
+  const extend = (path, done, partly) => {
+    if (done >= text.length) return path;
+    if (path.length && board.tiles[path[path.length - 1]].kind === 'end') return null;
+    for (const index of path.length ? NEIGHBOURS[path[path.length - 1]] : Array(16).keys()) {
+      const tile = board.tiles[index];
+      if (path.includes(index) || (tile.kind === 'start' && path.length)) continue;
+      for (const option of tile.options) {
+        const fits = text.startsWith(option, done) || (partly && option.startsWith(text.slice(done)));
+        const full = fits && extend([...path, index], done + option.length, partly);
+        if (full) return full;
+      }
     }
     return null;
   };
-  return extend([]);
+  return extend([], 0, false) ?? extend([], 0, true);
 }
 
-const score = list => list.reduce((sum, word) => sum + POINTS[word.length], 0);
+const pointsOf = word => board.solutions.get(word) ?? 0;
+const score = list => list.reduce((sum, word) => sum + pointsOf(word), 0);
 
 /* ---------- Sound ---------- */
 let audio = null, muted = localStorage.getItem('word-duel-muted') === '1';
@@ -327,12 +387,14 @@ function startRound(number, isLive) {
   round = number; live = isLive; playing = false; finished = false;
   found = []; path = []; typed = ''; dragging = false; theirPoints = 0; theirWords = null;
   board = makeBoard(room + ':' + number);
-  $('board').replaceChildren(...board.tiles.map(letter => {
+  $('board').replaceChildren(...board.tiles.map(({ label: letter, kind, value }) => {
     const tile = document.createElement('div');
-    tile.className = 'tile';
+    tile.className = kind ? 'tile special' : 'tile';
     const label = document.createElement('span');
     label.textContent = letter;
-    tile.append(label);
+    const points = document.createElement('small');
+    points.textContent = value;
+    tile.append(label, points);
     return tile;
   }));
   $('board').insertAdjacentHTML('beforeend', '<svg id="line" aria-hidden="true"><circle r="0"/><polyline/></svg>');
@@ -347,11 +409,13 @@ function startRound(number, isLive) {
   document.activeElement?.blur();
   show('game');
   let left = 3;
-  $('countdown').textContent = left;
+  $('count').textContent = left;
+  const specialLabel = board.tiles.find(tile => tile.kind)?.label.toUpperCase();
+  $('hint').textContent = specialLabel ? `Spezialfeld ${HINTS[board.kind](specialLabel)}` : '';
   $('countdown').hidden = false;
   sound.count();
   countdownTimer = setInterval(() => {
-    if (--left > 0) { $('countdown').textContent = left; sound.count(); return; }
+    if (--left > 0) { $('count').textContent = left; sound.count(); return; }
     clearInterval(countdownTimer);
     $('countdown').hidden = true;
     playing = true;
@@ -392,12 +456,20 @@ function flash(kind, text) {
   $('current').textContent = text;
 }
 
+// An either/or tile makes one path spell two words: take the one that still counts.
+function wordOf(tiles) {
+  let texts = [''];
+  for (const index of tiles) texts = texts.flatMap(text => board.tiles[index].options.map(option => text + option));
+  return texts.find(w => board.solutions.has(w) && !found.includes(w)) ?? texts.find(w => found.includes(w)) ?? texts[0];
+}
+const labelOf = tiles => tiles.map(index => board.tiles[index].label).join('');
+
 function submit(word) {
   if (word.length < 3) return flash('', '');
   if (found.includes(word)) { sound.old(); return flash('old', word); }
   if (!board.solutions.has(word)) { sound.bad(); return flash('bad', word); }
   found.push(word);
-  flash('good', word + ' +' + POINTS[word.length]);
+  flash('good', word + ' +' + pointsOf(word));
   $('myPoints').textContent = score(found);
   $('found').prepend(wordItem(word));
   $('found').scrollTop = 0;
@@ -433,7 +505,7 @@ $('board').addEventListener('pointerdown', event => {
   if (tile < 0) return;
   $('board').setPointerCapture(event.pointerId);
   dragging = true; typed = ''; path = [tile];
-  flash('', board.tiles[tile]);
+  flash('', labelOf(path));
   paint();
 });
 $('board').addEventListener('pointermove', event => {
@@ -445,15 +517,16 @@ $('board').addEventListener('pointermove', event => {
     const last = path[path.length - 1];
     if (tile < 0 || tile === last) continue;
     if (tile === path[path.length - 2]) path.pop();
-    else if (!path.includes(tile) && NEIGHBOURS[last].includes(tile)) path.push(tile);
+    else if (!path.includes(tile) && NEIGHBOURS[last].includes(tile)
+      && board.tiles[last].kind !== 'end' && board.tiles[tile].kind !== 'start') path.push(tile);
   }
-  flash('', path.map(i => board.tiles[i]).join(''));
+  flash('', labelOf(path));
   paint();
 });
 function release(event) {
   if (!dragging) return;
   dragging = false;
-  const word = path.map(i => board.tiles[i]).join('');
+  const word = wordOf(path);
   path = [];
   paint();
   if (playing && event.type === 'pointerup') submit(word); else flash('', '');
@@ -484,7 +557,7 @@ function wordItem(word) {
   const text = document.createElement('span');
   text.textContent = word.toUpperCase();
   const points = document.createElement('span');
-  points.textContent = POINTS[word.length];
+  points.textContent = pointsOf(word);
   item.append(text, points);
   return item;
 }
@@ -495,7 +568,7 @@ function wordCard(title, list, isOnly) {
   const heading = document.createElement('h2');
   heading.textContent = title;
   const items = document.createElement('ul');
-  for (const word of [...list].sort((a, b) => b.length - a.length || (a < b ? -1 : 1))) {
+  for (const word of [...list].sort((a, b) => pointsOf(b) - pointsOf(a) || (a < b ? -1 : 1))) {
     const item = wordItem(word);
     if (isOnly?.(word)) item.className = 'only';
     items.append(item);
@@ -523,8 +596,8 @@ function showResult() {
     $('standing').textContent = live ? `Von ${theirName} kam kein Ergebnis an.`
       : 'Wer denselben Link öffnet und ohne Live-Verbindung spielt, bekommt genau dieses Brett.';
   }
-  const missed = [...board.solutions].filter(w => !found.includes(w) && !theirWords?.includes(w))
-    .sort((a, b) => b.length - a.length || (a < b ? -1 : 1)).slice(0, 15);
+  const missed = [...board.solutions.keys()].filter(w => !found.includes(w) && !theirWords?.includes(w))
+    .sort((a, b) => pointsOf(b) - pointsOf(a) || (a < b ? -1 : 1)).slice(0, 15);
   cards.push(wordCard(`Übersehen (von ${board.solutions.size} möglichen)`, missed));
   $('columns').replaceChildren(...cards);
   $('again').textContent = live ? 'Revanche' : 'Zurück';
@@ -541,7 +614,7 @@ const room = invited ? params.get('room')
 const isHost = !invited || sessionStorage.getItem('word-duel-host') === room;
 const link = `${location.origin}${location.pathname}?room=${room}`;
 const hostId = 'remindery-word-duel-' + room;
-let peer = null, connection = null, theirName = 'Gegner', lastHeard = 0, attempt = null;
+let peer = null, connection = null, theirName = 'Gegner', lastHeard = 0, attempt = null, sameVersion = false, theirVersion = 0;
 
 const myName = () => $('name').value.trim() || (isHost ? 'Spieler 1' : 'Spieler 2');
 const connected = () => Boolean(connection?.open);
@@ -550,9 +623,11 @@ const send = message => { if (connected()) connection.send(message); };
 function status(text) { $('status').textContent = text; }
 
 function refreshLobby() {
-  $('go').hidden = !connected();
+  $('go').hidden = !connected() || !sameVersion;
   $('offline').hidden = connected();
-  if (connected()) status(`${theirName} ist da.`);
+  if (connected() && theirVersion && !sameVersion) {
+    status('Das Spiel wurde gerade aktualisiert. Bitte ladet beide die Seite neu.');
+  } else if (connected()) status(`${theirName} ist da.`);
   else status(isHost ? 'Warte auf deinen Gegner … Lass diese Seite offen.' : 'Verbinde mit deinem Gegner …');
 }
 
@@ -564,8 +639,9 @@ function adopt(next) {
       return;
     }
     connection = next;
+    sameVersion = false;
     lastHeard = Date.now();
-    send({ type: 'hello', name: myName() });
+    send({ type: 'hello', name: myName(), version: VERSION });
     if (isHost) send({ type: 'time', seconds });
     refreshLobby();
   });
@@ -588,12 +664,14 @@ function receive(message) {
   lastHeard = Date.now();
   if (message.type === 'hello') {
     theirName = String(message.name ?? '').slice(0, 20) || 'Gegner';
+    theirVersion = Number(message.version) || 1;
+    sameVersion = theirVersion === VERSION;
     if (live) $('theirName').textContent = theirName;
     refreshLobby();
     if (!$('result').hidden) $('resultStatus').textContent = '';
   } else if (message.type === 'time') { if ($('game').hidden) setSeconds(message.seconds); }
   else if (message.type === 'go' && isHost) hostStart();
-  else if (message.type === 'start' && !isHost && Number.isInteger(message.round)) { setSeconds(message.seconds); startRound(message.round, true); }
+  else if (message.type === 'start' && !isHost && sameVersion && Number.isInteger(message.round)) { setSeconds(message.seconds); startRound(message.round, true); }
   else if (message.type === 'score' && live && message.round === round) {
     theirPoints = Number(message.points) || 0;
     $('theirPoints').textContent = theirPoints;
@@ -612,7 +690,7 @@ let liveRound = Date.now() % 1e9;   // never repeats a board after a reload
 function hostStart() {
   // Both players may press the button at the same moment: one start is enough.
   if (live && !finished && !$('game').hidden) return;
-  if (!connected()) return;
+  if (!connected() || !sameVersion) return;
   liveRound++;
   send({ type: 'start', round: liveRound, seconds });
   startRound(liveRound, true);
@@ -664,7 +742,7 @@ async function copy(text, button) {
 $('name').value = localStorage.getItem('word-duel-name') ?? '';
 $('name').addEventListener('change', () => {
   localStorage.setItem('word-duel-name', $('name').value.trim());
-  send({ type: 'hello', name: myName() });
+  send({ type: 'hello', name: myName(), version: VERSION });
 });
 function showMute() { $('mute').textContent = muted ? 'Ton aus' : 'Ton an'; }
 showMute();
