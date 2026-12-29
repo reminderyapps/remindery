@@ -33,8 +33,8 @@ englisch), Deutsch an der Wurzel, Englisch unter `en/`. Zuordnung alt → neu:
     fahrradpruefung/   index.html, privacy/, icon.png (Fahrradprüfung üben, Trainer; nur deutsch, deutscher Pfad
                        nach der SEO-Ausnahme PO 25.10.2026, kein en/; Pfad steht fest in der App)
     ubo/               index.html, privacy/, terms/, icon.png
-    money-origami/     privacy/ (+ en/money-origami/privacy/) – Geldgeschenke falten Origami; erzeugt mit
-                       money-origami/tool/web_privacy.py, noindex, nicht verlinkt bis zur Produktseite
+    money-origami/     index.html, privacy/, icon.png, Screens (Geldgeschenke falten Origami; + en/); privacy/ erzeugt mit
+                       money-origami/tool/web_privacy.py. Produktseite seit 29.12.2026
     en/<app>/          englische Fassung der Produktseite
     geburtstage/, silben-lesen/, uhr-lesen-lernen/, ox/, raetselheft/
                        nur noch Weiterleitungen (alte Adressen, NICHT LÖSCHEN)
