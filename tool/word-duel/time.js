@@ -1,0 +1,43 @@
+const puppeteer = require('puppeteer-core');
+const out = process.argv[2];
+(async () => {
+  const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+  const open = async (url, name, vp) => {
+    const p = await (await browser.createBrowserContext()).newPage();
+    p.on('pageerror', e => console.log(name, 'PAGEERROR', e.message));
+    await p.setViewport(vp);
+    await p.evaluateOnNewDocument(n => localStorage.setItem('word-duel-name', n), name);
+    await p.setRequestInterception(true);
+    p.on('request', async r => r.resourceType() !== 'document' ? r.continue() : r.respond({ status: 200, contentType: 'text/html; charset=utf-8',
+      body: (await (await fetch(r.url())).text()).replace('TIMES = [60,', 'TIMES = [8,') }));
+    await p.goto(url);
+    return p;
+  };
+  const both = (f, t = 25000) => Promise.all([a, b].map(p => p.waitForFunction(f, { timeout: t })));
+  const secs = () => Promise.all([a, b].map(p => p.evaluate('seconds')));
+  const a = await open('http://127.0.0.1:8899/word-duel/', 'Anna', { width: 1200, height: 800 });
+  console.log('default', await a.evaluate('seconds'));
+  await a.click('#lobby .time button[value="120"]');
+  const b = await open(await a.$eval('#link', e => e.value), 'Ben', { width: 390, height: 800, isMobile: true, hasTouch: true });
+  await both(() => !document.getElementById('go').hidden); await new Promise(r => setTimeout(r, 300));
+  console.log('host choice on connect', await secs());
+  await b.click('#lobby .time button[value="8"]'); await new Promise(r => setTimeout(r, 300));
+  console.log('guest changes', await secs());
+  await a.screenshot({ path: out + '/time-lobby.png' });
+  await b.click('#go'); await both('playing', 8000);
+  const w = await b.evaluate(() => [...board.solutions].sort((x, y) => y.length - x.length)[0]);
+  await b.bringToFront();
+  const pts = await b.evaluate(w => findPath(w).map(i => { const r = document.querySelectorAll('.tile')[i].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }), w);
+  await b.mouse.move(...pts[0]); await b.mouse.down();
+  for (const q of pts.slice(1)) await b.mouse.move(...q, { steps: 8 });
+  console.log('line points', await b.$eval('#line polyline', e => e.getAttribute('points').split(' ').length), 'word', w);
+  await b.screenshot({ path: out + '/line.png' });
+  await b.mouse.up();
+  console.log('scored', await b.$eval('#myPoints', e => e.textContent), 'line cleared', await b.$eval('#line polyline', e => e.getAttribute('points') === ''));
+  await both(() => !document.getElementById('result').hidden);
+  await a.click('#result .time button[value="180"]'); await new Promise(r => setTimeout(r, 300));
+  await a.screenshot({ path: out + '/time-result.png' });
+  await b.click('#again'); await both('playing', 8000);
+  console.log('rematch', await secs(), await Promise.all([a, b].map(p => p.$eval('#clock', e => e.textContent))));
+  await browser.close();
+})().catch(e => { console.log('FAIL', e.message); process.exit(1); });
