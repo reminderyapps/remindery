@@ -10,7 +10,7 @@ const puppeteer = require('puppeteer-core');
   await Promise.all([a, b].map(p => p.waitForFunction('playing', { timeout: 8000 })));
   const word = await a.evaluate(() => [...board.solutions.keys()][0]);
   await a.keyboard.type(word); await a.keyboard.press('Enter');
-  await b.waitForFunction(() => +document.getElementById('theirPoints').textContent > 0, { timeout: 5000 });
+  await b.waitForFunction(() => +document.querySelector('#rivals .points')?.textContent > 0, { timeout: 5000 });
   console.log('OK', link, 'same board', await a.evaluate(() => JSON.stringify(board.tiles)) === await b.evaluate(() => JSON.stringify(board.tiles)));
   await browser.close();
 })().catch(e => { console.log('FAIL', e.message); process.exit(1); });

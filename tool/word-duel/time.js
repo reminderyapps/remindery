@@ -25,7 +25,7 @@ const out = process.argv[2];
   console.log('guest changes', await secs());
   await a.screenshot({ path: out + '/time-lobby.png' });
   await b.click('#go'); await both('playing', 8000);
-  const w = await b.evaluate(() => [...board.solutions].sort((x, y) => y.length - x.length)[0]);
+  const w = await b.evaluate(() => [...board.solutions.keys()].sort((x, y) => y.length - x.length)[0]);
   await b.bringToFront();
   const pts = await b.evaluate(w => findPath(w).map(i => { const r = document.querySelectorAll('.tile')[i].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }), w);
   await b.mouse.move(...pts[0]); await b.mouse.down();

@@ -9,12 +9,12 @@
 <style>
 :root {
   --bg: #FAF7F2; --card: #fff; --text: #2B2622; --soft: #6E6258; --line: #EAE2D8;
-  --accent: #B5442F; --on-accent: #fff; --good: #2E7D4F; --warn: #A66A00; --sel: #F6C9BF;
+  --accent: #B5442F; --on-accent: #fff; --good: #2E7D4F; --warn: #A66A00; --sel: #F6C9BF; --gold: #8A6200; --ride: #1F6A99;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #211A15; --card: #2C231C; --text: #F4EDE4; --soft: #B3A697; --line: #3B3129;
-    --accent: #F2907C; --on-accent: #211A15; --good: #7CCB9A; --warn: #E5B25A; --sel: #6B3A30;
+    --accent: #F2907C; --on-accent: #211A15; --good: #7CCB9A; --warn: #E5B25A; --sel: #6B3A30; --gold: #FFD24A; --ride: #86CBF2;
   }
 }
 * { box-sizing: border-box; }
@@ -47,10 +47,22 @@ button.quiet { background: none; color: var(--accent); }
 .bar div:last-child { text-align: right; }
 .name { display: block; font-size: 14px; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .points { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#scores { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 8px; }
+#me, #rivals { flex: 1; min-width: 0; }
+#rivals { display: flex; gap: 8px; text-align: right; }
+#rivals div { flex: 1; min-width: 0; }
+#rivals.many { flex: 1 0 100%; text-align: left; }
+#rivals.many .points { font-size: 20px; line-height: 1.3; }
+#rivals.many div { padding: 4px 8px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+#rivals .away { opacity: .5; }
+.points { display: block; }
+.points.lead { color: var(--good); }
 #clock { flex: 0 0 auto; font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
 #clock.low { color: var(--accent); }
 #current { height: 40px; text-align: center; font-size: 24px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
 #current.good { color: var(--good); }
+#current.gold { color: var(--gold); }
+#current.around { color: var(--ride); }
 #current.old { color: var(--warn); }
 #current.bad { color: var(--soft); text-decoration: line-through; }
 #board {
@@ -66,6 +78,28 @@ button.quiet { background: none; color: var(--accent); }
 .tile.special { border: 2px solid var(--good); }
 .tile.special span { font-size: 24px; }
 .tile.on { background: var(--sel); border-color: var(--accent); }
+.tile.gold { background: linear-gradient(145deg, #FFE99A, #F7C331 55%, #E0A100); border: 2px solid #B98300; color: #3A2A00; }
+.tile.gold small { color: #3A2A00; }
+.tile.gold.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
+.tile.gold::before { content: "×2"; position: absolute; left: 8px; top: 4px; font-size: 14px; line-height: 1.4; }
+/* Empties while the letter is gold: same length as GOLD_SECONDS */
+.tile.gold::after {
+  content: ""; position: absolute; left: 8px; right: 30px; bottom: 9px; height: 4px; border-radius: 2px;
+  background: #3A2A00; transform-origin: left; animation: drain 10s linear forwards;
+}
+@keyframes drain { to { transform: scaleX(0); } }
+/* Around the Word: a ring for the travelling letter outside the 16 tiles */
+#board.around {
+  container-type: inline-size; aspect-ratio: 1; gap: 6px;
+  grid-template: 13fr repeat(4, minmax(0, 16fr)) 13fr / 13fr repeat(4, minmax(0, 16fr)) 13fr;
+}
+#board.around::before { content: ""; position: absolute; inset: 6.4%; border: 2px solid var(--line); border-radius: 9%; }
+#board.around .tile { font-size: 30px; }
+#board.around .rider, .next { place-self: center; width: 12.6cqw; aspect-ratio: 1; border-radius: 50%; }
+#board.around .rider { z-index: 1; font-size: 22px; background: #1F6A99; border: 2px solid #1F6A99; color: #fff; }
+#board.around .rider.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
+.rider small { display: none; }
+.next { border: 2px dashed var(--ride); opacity: .5; }
 #side { margin-top: 16px; }
 #side .bar { margin-bottom: 8px; }
 #side h2 { margin: 0; }
@@ -79,6 +113,8 @@ button.quiet { background: none; color: var(--accent); }
 #found li { padding: 4px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 #found li span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
 #found li:first-child { color: var(--good); font-weight: 700; }
+li.gold, #found li.gold { color: var(--gold); }
+li.around, #found li.around { color: var(--ride); }
 @media (min-width: 720px) {
   main.play { max-width: 760px; }
   #game { display: grid; grid-template-columns: minmax(0, 428px) minmax(0, 1fr); gap: 24px; }
@@ -88,6 +124,10 @@ button.quiet { background: none; color: var(--accent); }
 }
 @media (prefers-reduced-motion: no-preference) {
   #found li:first-child { animation: arrive .25s ease-out; }
+  .tile.gold { animation: strike .45s ease-out, glow 1.2s .45s ease-in-out infinite alternate; }
+  .tile.gold.on { animation: none; }
+  @keyframes strike { 40% { transform: scale(1.14) rotate(-3deg); } }
+  @keyframes glow { from { box-shadow: 0 0 4px #F7C331; } to { box-shadow: 0 0 20px 3px #F7C331; } }
   @keyframes arrive { from { opacity: 0; transform: translateY(-8px); } }
 }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
@@ -99,10 +139,16 @@ li.only { font-weight: 700; }
   position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: var(--bg); font-size: 120px; font-weight: 700;
   align-content: center; text-align: center; line-height: 1.2;
 }
-#hint { min-height: 56px; padding: 0 16px; font-size: 20px; font-weight: 600; }
-.time { border: 0; margin: 0 0 16px; padding: 0; }
-.time legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
-.time button { padding: 8px 12px; margin-right: 4px; }
+.present li { justify-content: flex-start; align-items: center; padding: 4px 0; font-weight: 600; overflow-wrap: anywhere; }
+.present li::before { content: ""; flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: var(--good); }
+.present li.free { font-weight: 400; color: var(--soft); }
+.present li.free::before { background: none; border: 2px dashed var(--soft); }
+#standing { white-space: pre-line; font-weight: 600; }
+#hint { white-space: pre-line; min-height: 56px; padding: 0 16px; font-size: 20px; font-weight: 600; }
+.choice { border: 0; margin: 0 0 16px; padding: 0; }
+.choice legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
+.choice button { padding: 8px 12px; margin: 0 4px 4px 0; }
+.choice p { margin: 4px 0 0; font-size: 14px; color: var(--soft); }
 footer { font-size: 13px; color: var(--soft); max-width: 460px; margin: 0 auto; padding: 0 16px 24px; }
 footer a { color: inherit; }
 </style>
@@ -111,20 +157,22 @@ footer a { color: inherit; }
 <main id="main">
   <section id="lobby">
     <h1>Wortduell</h1>
-    <p class="soft">16 Buchstaben, gleiches Brett für beide. Wer mehr Punkte holt, gewinnt.</p>
+    <p class="soft">16 Buchstaben, gleiches Brett für alle, 2 bis 5 Spieler. Wer die meisten Punkte holt, gewinnt.</p>
     <div class="card">
       <label for="name">Dein Name</label>
       <input id="name" maxlength="20" autocomplete="off">
     </div>
     <div class="card" id="invite" hidden>
-      <h2>Link an deinen Gegner schicken</h2>
+      <h2>Link an deine Mitspieler schicken</h2>
       <div class="row">
         <input id="link" readonly aria-label="Link zum Duell">
         <button id="copy">Kopieren</button>
       </div>
     </div>
+    <div class="card present" hidden></div>
     <div class="card">
-      <fieldset class="time"><legend>Rundenzeit</legend></fieldset>
+      <fieldset class="choice mode"><legend>Spielmodus</legend></fieldset>
+      <fieldset class="choice time"><legend>Rundenzeit</legend></fieldset>
       <p id="status" role="status">Wörter werden geladen …</p>
       <div class="row">
         <button id="go" hidden>Los geht’s</button>
@@ -133,15 +181,15 @@ footer a { color: inherit; }
     </div>
     <p class="soft">Wörter ab 3 Buchstaben: über benachbarte Felder ziehen (auch schräg, jedes Feld nur einmal) oder eintippen und Enter drücken. ß zählt als SS.</p>
     <p class="soft">Jeder Buchstabe hat einen Punktwert, seltene zählen mehr. Lange Wörter geben Bonus: 5 Buchstaben × 1,5, 6 und 7 × 2, ab 8 × 2,5.</p>
-    <p class="soft">In vielen Runden gibt es ein grünes Spezialfeld: ST (beide Buchstaben zusammen), A/O (einer von beiden), VER- (nur am Wortanfang) oder -UNG (nur am Wortende).</p>
+    <p class="soft">In Classic und Gold gibt es oft ein grünes Spezialfeld: ST (beide Buchstaben zusammen), A/O (einer von beiden), VER- (nur am Wortanfang) oder -UNG (nur am Wortende).</p>
   </section>
 
   <section id="game" hidden>
     <div>
-    <div class="bar">
-      <div><span class="name" id="myName"></span><span class="points" id="myPoints">0</span></div>
+    <div id="scores">
+      <div id="me"><span class="name" id="myName"></span><span class="points" id="myPoints">0</span></div>
       <span id="clock"></span>
-      <div><span class="name" id="theirName"></span><span class="points" id="theirPoints">0</span></div>
+      <div id="rivals"></div>
     </div>
     <div id="current"></div>
     <div id="board"></div>
@@ -156,28 +204,39 @@ footer a { color: inherit; }
 
   <section id="result" hidden>
     <h1 id="verdict"></h1>
-    <p id="standing" class="soft"></p>
+    <p id="standing"></p>
+    <p id="standingInfo" class="soft"></p>
     <div class="row" style="margin-bottom:16px">
       <button id="again">Revanche</button>
       <button id="share" class="quiet">Ergebnis kopieren</button>
     </div>
-    <fieldset class="time"><legend>Rundenzeit für die nächste Runde</legend></fieldset>
+    <div class="card present" hidden></div>
+    <fieldset class="choice mode"><legend>Spielmodus für die nächste Runde</legend></fieldset>
+    <fieldset class="choice time"><legend>Rundenzeit für die nächste Runde</legend></fieldset>
     <p id="resultStatus" class="soft" role="status"></p>
     <div class="columns" id="columns"></div>
   </section>
 </main>
 <div id="countdown" hidden><div id="count"></div><div id="hint"></div></div>
-<footer>Die beiden Browser verbinden sich direkt, vermittelt über den Dienst PeerJS; dabei werden IP-Adressen übertragen. Gespeichert werden nur dein Name, Rundenzeit und Toneinstellung in deinem Browser. <a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a></footer>
+<footer>Die beiden Browser verbinden sich direkt, vermittelt über den Dienst PeerJS; dabei werden IP-Adressen übertragen. Gespeichert werden nur dein Name, Spielmodus, Rundenzeit und Toneinstellung in deinem Browser. <a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a></footer>
 
 <script src="peerjs.min.js"></script>
 <script>
 'use strict';
 const TIMES = [60, 90, 120, 180];
 const DEFAULT_SECONDS = 90;
-const VERSION = 2;   // both browsers need the same rules, or the boards differ
+const VERSION = 3;   // both browsers need the same rules, or the boards differ
 const VALUES = { e: 1, n: 1, s: 1, i: 1, r: 1, t: 1, u: 1, a: 1, d: 1, h: 2, g: 2, l: 2, o: 2, m: 3, b: 3, w: 3, z: 3,
   c: 4, f: 4, k: 4, p: 4, 'ä': 6, j: 6, 'ü': 6, v: 6, 'ö': 8, x: 8, y: 10 };
 const lengthBonus = length => length >= 8 ? 2.5 : length >= 6 ? 2 : length === 5 ? 1.5 : 1;
+const MODES = {
+  classic: { label: 'Classic', about: 'Das normale Spiel: 16 Buchstaben, die Zeit läuft.' },
+  gold: { label: 'Gold', about: 'Etwa alle 30 Sekunden wird ein Buchstabe für 10 Sekunden zu Gold. Wörter mit ihm zählen dann doppelt.' },
+  around: { label: 'Around the Word', about: 'Ein zusätzlicher Buchstabe fährt außen um das Brett, alle 5 Sekunden ein Feld weiter. Er verbindet sich mit den Feldern neben ihm und gibt 5 Punkte extra.' },
+};
+const GOLD_EVERY = 30, GOLD_SECONDS = 10, GOLD_FIRST = 5;
+const RIDE_SECONDS = 5, RIDE_BONUS = 5, RIDE_LETTERS = [...'enrstaiudlgh'], RIDER = 16;
+const GRACE = 1;   // seconds a typed word still counts after the gold or the travelling letter is gone
 const SPECIALS = {
   pair: ['st', 'ch', 'sch', 'ei', 'ie', 'au', 'ck', 'sp', 'pf', 'tz', 'eu', 'ss'],
   either: ['a/o', 'e/i', 'b/l', 'm/n', 'r/t', 'k/g', 'u/ü', 'h/s', 'd/f'],
@@ -195,7 +254,7 @@ const WEIGHTS = { e: 151, t: 70, s: 70, r: 75, n: 75, a: 72, l: 54, i: 56, u: 42
   k: 26, p: 20, d: 26, f: 19, c: 12, z: 12, 'ä': 10, w: 11, 'ü': 8, 'ö': 6, v: 5, y: 1, j: 2, x: 1 };
 const $ = id => document.getElementById(id);
 
-/* ---------- Round length ---------- */
+/* ---------- Mode and round length ---------- */
 let seconds = DEFAULT_SECONDS;
 const stored = Number(localStorage.getItem('word-duel-seconds'));
 if (TIMES.includes(stored)) seconds = stored;
@@ -216,17 +275,53 @@ for (const group of document.querySelectorAll('.time')) {
     button.addEventListener('click', () => {
       setSeconds(value);
       localStorage.setItem('word-duel-seconds', value);
-      send({ type: 'time', seconds });
+      send({ type: 'setup', seconds, mode });
     });
     group.append(button);
   }
 }
 setSeconds(seconds);
 
+let mode = 'classic';
+function setMode(value) {
+  if (!Object.hasOwn(MODES, value)) return;
+  mode = value;
+  for (const group of document.querySelectorAll('.mode')) {
+    for (const button of group.querySelectorAll('button')) {
+      button.classList.toggle('quiet', button.value !== mode);
+      button.setAttribute('aria-pressed', button.value === mode);
+    }
+    group.querySelector('p').textContent = MODES[mode].about;
+  }
+}
+for (const group of document.querySelectorAll('.mode')) {
+  for (const [value, { label }] of Object.entries(MODES)) {
+    const button = document.createElement('button');
+    button.value = value;
+    button.textContent = label;
+    button.addEventListener('click', () => {
+      setMode(value);
+      localStorage.setItem('word-duel-mode', value);
+      send({ type: 'setup', seconds, mode });
+    });
+    group.append(button);
+  }
+  group.append(document.createElement('p'));
+}
+setMode(mode);
+setMode(localStorage.getItem('word-duel-mode'));
+
 /* ---------- Board and words ---------- */
 let words = [];
 const NEIGHBOURS = Array.from({ length: 16 }, (_, a) => Array.from({ length: 16 }, (_, b) => b).filter(b =>
   a !== b && Math.abs((a % 4) - (b % 4)) <= 1 && Math.abs((a >> 2) - (b >> 2)) <= 1));
+// The 16 stops around the board, clockwise from the top left, as [column, row] next to the 4 x 4 tiles.
+const STOPS = Array.from({ length: 16 }, (_, i) => [[i, -1], [4, i - 4], [11 - i, 4], [-1, 15 - i]][i >> 2]);
+// Neighbours of all 17 tiles while the travelling letter is at a stop.
+const RIDE_NEIGHBOURS = STOPS.map(([column, row]) => {
+  const beside = [...Array(16).keys()].filter(i => Math.abs((i % 4) - column) <= 1 && Math.abs((i >> 2) - row) <= 1);
+  return [...NEIGHBOURS.map((list, i) => beside.includes(i) ? [...list, RIDER] : list), beside];
+});
 
 function randomFrom(seedText) {
   let state = 2166136261;
@@ -258,8 +353,9 @@ function lowerBound(from, to, depth, code) {
 }
 
 // All words on the board with their points. With several ways to a word, the best one counts.
-function solve(tiles) {
-  const found = new Map(), special = new Set();
+// `reach` holds for each word the tiles (as bits) that any of its ways uses.
+function solve(tiles, neighbours = NEIGHBOURS) {
+  const found = new Map(), reach = new Map(), special = new Set();
   const walk = (index, used, depth, from, to, sum, isSpecial) => {
     const tile = tiles[index];
     if (tile.kind === 'start' && depth > 0) return;
@@ -274,16 +370,17 @@ function solve(tiles) {
       if (low === high) continue;
       if (words[low].length === length) {
         found.set(words[low], Math.max(found.get(words[low]) ?? 0, Math.round(sum * lengthBonus(length))));
+        reach.set(words[low], reach.get(words[low]) | used);
         if (isSpecial) special.add(words[low]);
       }
       if (tile.kind === 'end') continue;
-      for (const next of NEIGHBOURS[index]) {
+      for (const next of neighbours[index]) {
         if (!(used & (1 << next))) walk(next, used | (1 << next), length, low, high, sum, isSpecial);
       }
     }
   };
-  for (let index = 0; index < 16; index++) walk(index, 1 << index, 0, 0, words.length, 0, false);
-  return { solutions: found, special: special.size };
+  for (let index = 0; index < tiles.length; index++) walk(index, 1 << index, 0, 0, words.length, 0, false);
+  return { solutions: found, reach, special: special.size };
 }
 
 // Same seed gives the same board in both browsers. Takes the first board with plenty of words.
@@ -291,29 +388,66 @@ function makeBoard(seed) {
   const random = randomFrom(seed);
   const bag = Object.entries(WEIGHTS).flatMap(([letter, weight]) => Array(weight).fill(letter));
   // 4 of 10 rounds are plain, the others have one special tile.
-  const kind = ['pair', 'pair', 'pair', 'either', 'start', 'end'][random() % 10];
+  const kind = mode === 'around' ? undefined : ['pair', 'pair', 'pair', 'either', 'start', 'end'][random() % 10];
   const minSpecial = kind ? 10 : 0;
   let best = null;
   for (let attempt = 0; attempt < 100; attempt++) {
     const tiles = Array.from({ length: 16 }, () => letterTile(bag[random() % bag.length]));
     if (kind) tiles[random() % 16] = specialTile(kind, SPECIALS[kind][random() % SPECIALS[kind].length]);
-    const { solutions, special } = solve(tiles);
+    const { solutions, reach, special } = solve(tiles);
     const quality = Math.min(solutions.size, 150) + 10 * Math.min(special, minSpecial);
-    if (!best || quality > best.quality) best = { tiles, solutions, special, quality, kind };
+    if (!best || quality > best.quality) best = { tiles, solutions, reach, special, quality, kind };
     if (quality >= 150 + 10 * minSpecial && [...solutions.keys()].some(w => w.length >= 7)) {
-      best = { tiles, solutions, special, quality, kind };
+      best = { tiles, solutions, reach, special, quality, kind };
       break;
     }
   }
+  if (mode === 'gold') best.golds = goldPlan(best, random);
+  if (mode === 'around') addRider(best, random);
   return best;
 }
 
+// Which letter is gold and when, in seconds from the start. Takes only letters that are in many words.
+function goldPlan({ tiles, reach }, random) {
+  const uses = tiles.map((_, i) => [...reach.values()].filter(used => used & (1 << i)).length);
+  const good = [...tiles.keys()].filter(i => !tiles[i].kind).sort((a, b) => uses[b] - uses[a] || a - b).slice(0, 10);
+  return Array.from({ length: Math.max(...TIMES) / GOLD_EVERY }, (_, i) => ({
+    tile: good.splice(random() % good.length, 1)[0],
+    from: i * GOLD_EVERY + GOLD_FIRST + random() % (GOLD_EVERY - GOLD_FIRST - GOLD_SECONDS + 1),
+  }));
+}
+
+// `rides` has the words for each stop, `solutions` then all words of the whole tour.
+function addRider(board, random) {
+  const plain = board.solutions;
+  const offers = RIDE_LETTERS.map(letter => {
+    const tile = { ...letterTile(letter), value: VALUES[letter] + RIDE_BONUS };
+    const rides = RIDE_NEIGHBOURS.map(neighbours => solve([...board.tiles, tile], neighbours).solutions);
+    // A letter is good if it makes words at every stop, not only at a few.
+    const quality = rides.reduce((sum, ride) => sum + Math.min(15, ride.size - plain.size), 0);
+    return { tile, rides, quality };
+  }).sort((a, b) => b.quality - a.quality);
+  const { tile, rides } = offers[random() % 4];
+  board.tiles.push(tile);
+  board.firstStop = random() % STOPS.length;
+  Object.assign(board, { plain, rides, solutions: new Map() });
+  for (const ride of rides) {
+    for (const [word, points] of ride) board.solutions.set(word, Math.max(points, board.solutions.get(word) ?? 0));
+  }
+}
+
+const elapsed = () => seconds - (endsAt - Date.now()) / 1000;
+const goldAt = (time, extra = 0) => board.golds?.find(gold => time >= gold.from && time < gold.from + GOLD_SECONDS + extra)?.tile ?? -1;
+const stopAt = time => (board.firstStop + Math.floor(Math.max(0, time) / RIDE_SECONDS)) % STOPS.length;
+const neighboursOf = index => (board.rides ? RIDE_NEIGHBOURS[riderStop] : NEIGHBOURS)[index];
+
 // Tiles that spell the text. While typing, the last tile may be spelled only in part.
 function findPath(text) {
+  let through = board.rides ? RIDER : goldTile;   // prefer the way that earns more
   const extend = (path, done, partly) => {
-    if (done >= text.length) return path;
+    if (done >= text.length) return through < 0 || path.includes(through) ? path : null;
     if (path.length && board.tiles[path[path.length - 1]].kind === 'end') return null;
-    for (const index of path.length ? NEIGHBOURS[path[path.length - 1]] : Array(16).keys()) {
+    for (const index of path.length ? neighboursOf(path[path.length - 1]) : board.tiles.keys()) {
       const tile = board.tiles[index];
       if (path.includes(index) || (tile.kind === 'start' && path.length)) continue;
       for (const option of tile.options) {
@@ -324,11 +458,23 @@ function findPath(text) {
     }
     return null;
   };
-  return extend([], 0, false) ?? extend([], 0, true);
+  const best = through < 0 ? null : extend([], 0, false);
+  through = -1;
+  return best ?? extend([], 0, false) ?? extend([], 0, true);
 }
 
-const pointsOf = word => board.solutions.get(word) ?? 0;
-const score = list => list.reduce((sum, word) => sum + pointsOf(word), 0);
+// What a word earns right now. `mark` is the mode that made it worth more.
+function worth(word) {
+  if (board.rides) {
+    const points = Math.max(...[riderStop, stopAt(elapsed() - GRACE)].map(stop => board.rides[stop].get(word) ?? 0));
+    return { points, mark: points > (board.plain.get(word) ?? 0) ? 'around' : '' };
+  }
+  const points = board.solutions.get(word) ?? 0;
+  const isGold = [goldTile, goldAt(elapsed(), GRACE)].some(tile => tile >= 0 && board.reach.get(word) & (1 << tile));
+  return isGold ? { points: 2 * points, mark: 'gold' } : { points, mark: '' };
+}
+const MARKS = { gold: '×2 ', around: '↻ ' };
+const score = list => [...list.values()].reduce((sum, { points }) => sum + points, 0);
 
 /* ---------- Sound ---------- */
 let audio = null, muted = localStorage.getItem('word-duel-muted') === '1';
@@ -354,6 +500,9 @@ const sound = {
     tone(base * 1.25, 0.08, 0.22);
     if (length >= 5) tone(base * 1.5, 0.16, 0.35);
   },
+  goldAppears() { [784, 1047, 1319, 1568].forEach((f, i) => tone(f, i * 0.06, 0.3, 0.08)); },
+  extra() { [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.1 + i * 0.07, 0.35, 0.08)); },
+  ride() { tone(587, 0, 0.12, 0.04); },
   old() { tone(330, 0, 0.12, 0.1); tone(330, 0.12, 0.14, 0.1); },
   bad() { tone(196, 0, 0.22, 0.12, 'triangle'); },
   count() { tone(440, 0, 0.15); },
@@ -372,9 +521,35 @@ function wakeAudio() {
 for (const type of ['pointerdown', 'pointerup', 'keydown']) document.addEventListener(type, wakeAudio, true);
 
 /* ---------- Round ---------- */
-let board = null, found = [], path = [], typed = '', dragging = false;
+// `found` and the `words` of a player: word -> { points, mark }
+let board = null, found = new Map(), path = [], typed = '', dragging = false;
 let playing = false, live = false, round = 0, endsAt = 0, ticker = 0, countdownTimer = 0, resultTimer = 0, lastSecond = 0;
-let theirPoints = 0, theirWords = null, wins = [0, 0], finished = false;
+let goldTile = -1, riderStop = 0;   // as shown on the board
+let finished = false;
+// Everybody in this duel, me included: { id, name, wins, online, inRound, points, words }. The host keeps the list.
+let players = [];
+const rivals = () => players.filter(player => player.inRound && player.id !== myId);
+const pointsOf = player => player.id === myId ? score(found) : player.words ? score(player.words) : player.points;
+
+function showScores() {
+  const all = live ? [pointsOf({ id: myId }), ...rivals().map(pointsOf)] : [];
+  const lead = Math.max(1, ...all);
+  $('myPoints').textContent = score(found);
+  $('myPoints').classList.toggle('lead', live && score(found) === lead);
+  $('rivals').classList.toggle('many', live && rivals().length > 1);
+  $('rivals').replaceChildren(...(live ? rivals() : []).map(player => {
+    const box = document.createElement('div'), name = document.createElement('span'), points = document.createElement('span');
+    box.classList.toggle('away', !player.online);
+    name.className = 'name';
+    name.textContent = player.name;
+    points.className = 'points';
+    points.textContent = pointsOf(player);
+    points.classList.toggle('lead', pointsOf(player) === lead);
+    box.append(name, points);
+    return box;
+  }));
+}
+
 
 function show(section) {
   for (const id of ['lobby', 'game', 'result']) $(id).hidden = id !== section;
@@ -382,14 +557,19 @@ function show(section) {
   $('main').classList.toggle('play', section === 'game');
 }
 
-function startRound(number, isLive) {
+// `ids`: who plays along, or null for a round without connection.
+function startRound(number, ids) {
   clearInterval(ticker); clearInterval(countdownTimer); clearTimeout(resultTimer);
-  round = number; live = isLive; playing = false; finished = false;
-  found = []; path = []; typed = ''; dragging = false; theirPoints = 0; theirWords = null;
-  board = makeBoard(room + ':' + number);
-  $('board').replaceChildren(...board.tiles.map(({ label: letter, kind, value }) => {
+  round = number; live = Boolean(ids); playing = false; finished = false;
+  found = new Map(); path = []; typed = ''; dragging = false;
+  for (const player of players) Object.assign(player, { inRound: live && ids.includes(player.id), points: 0, words: null });
+  board = makeBoard(room + ':' + number + (mode === 'classic' ? '' : ':' + mode));
+  goldTile = -1; riderStop = board.firstStop ?? 0;
+  $('board').className = mode;
+  $('board').replaceChildren(...board.tiles.map(({ label: letter, kind, value }, i) => {
     const tile = document.createElement('div');
-    tile.className = kind ? 'tile special' : 'tile';
+    tile.className = kind ? 'tile special' : i === RIDER ? 'tile rider' : 'tile';
+    if (board.rides && i !== RIDER) tile.style.gridArea = `${(i >> 2) + 2} / ${(i % 4) + 2}`;
     const label = document.createElement('span');
     label.textContent = letter;
     const points = document.createElement('small');
@@ -398,10 +578,12 @@ function startRound(number, isLive) {
     return tile;
   }));
   $('board').insertAdjacentHTML('beforeend', '<svg id="line" aria-hidden="true"><circle r="0"/><polyline/></svg>');
+  if (board.rides) {
+    $('board').insertAdjacentHTML('beforeend', '<div class="next" aria-hidden="true"></div>');
+    placeRider();
+  }
   $('myName').textContent = myName();
-  $('theirName').textContent = live ? theirName : '';
-  $('theirPoints').textContent = live ? '0' : '';
-  $('myPoints').textContent = '0';
+  showScores();
   showClock(seconds);
   $('found').replaceChildren();
   $('foundTitle').textContent = 'Deine Wörter';
@@ -411,7 +593,11 @@ function startRound(number, isLive) {
   let left = 3;
   $('count').textContent = left;
   const specialLabel = board.tiles.find(tile => tile.kind)?.label.toUpperCase();
-  $('hint').textContent = specialLabel ? `Spezialfeld ${HINTS[board.kind](specialLabel)}` : '';
+  $('hint').textContent = [
+    mode === 'gold' && 'Gold: Wörter mit dem goldenen Buchstaben zählen doppelt',
+    mode === 'around' && `Around the Word: Das ${board.tiles[RIDER].label.toUpperCase()} fährt außen herum`,
+    specialLabel && `Spezialfeld ${HINTS[board.kind](specialLabel)}`,
+  ].filter(Boolean).join('\n');
   $('countdown').hidden = false;
   sound.count();
   countdownTimer = setInterval(() => {
@@ -431,21 +617,54 @@ function showClock(left) {
   $('clock').classList.toggle('low', left <= 10);
 }
 
+function placeRider() {
+  const place = (element, stop) => { element.style.gridArea = `${STOPS[stop][1] + 2} / ${STOPS[stop][0] + 2}`; };
+  place($('board').querySelector('.rider'), riderStop);
+  place($('board').querySelector('.next'), (riderStop + 1) % STOPS.length);
+}
+
+// Whoever is dragging over the gold or the travelling letter keeps it until the word is done.
+function moveExtras(gold) {
+  const holds = tile => dragging && path.includes(tile);
+  if (gold !== goldTile && !holds(goldTile)) {
+    goldTile = gold;
+    $('board').querySelectorAll('.tile').forEach((tile, i) => tile.classList.toggle('gold', i === gold));
+    if (gold >= 0) sound.goldAppears();
+    showTyped();
+  }
+  if (board.rides && playing && stopAt(elapsed()) !== riderStop && !holds(RIDER)) {
+    const rider = $('board').querySelector('.rider'), before = rider.getBoundingClientRect();
+    riderStop = stopAt(elapsed());
+    placeRider();
+    const after = rider.getBoundingClientRect();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      rider.animate([{ transform: `translate(${before.left - after.left}px, ${before.top - after.top}px)` }, { transform: 'none' }],
+        { duration: 350, easing: 'ease-in-out' });
+    }
+    sound.ride();
+    showTyped();
+  }
+}
+
 function tick() {
   const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
   showClock(left);
   if (left !== lastSecond && left > 0 && left <= 10) sound.hurry();
   lastSecond = left;
+  moveExtras(left ? goldAt(elapsed()) : -1);
   if (left === 0) endRound();
 }
+
+// Nobody left to wait for.
+const allDone = () => !connected() || rivals().every(player => player.words || !player.online);
 
 function endRound() {
   clearInterval(ticker);
   playing = false;
   sound.time();
   if (!live) return showResult();
-  send({ type: 'end', round, words: found });
-  if (theirWords || !connected()) return showResult();
+  send({ type: 'end', id: myId, round, words: [...found].map(([word, { points, mark }]) => [word, points, mark]) });
+  if (allDone()) return showResult();
   $('current').className = '';
   $('current').textContent = 'Zeit!';
   resultTimer = setTimeout(showResult, 8000);
@@ -460,22 +679,24 @@ function flash(kind, text) {
 function wordOf(tiles) {
   let texts = [''];
   for (const index of tiles) texts = texts.flatMap(text => board.tiles[index].options.map(option => text + option));
-  return texts.find(w => board.solutions.has(w) && !found.includes(w)) ?? texts.find(w => found.includes(w)) ?? texts[0];
+  return texts.find(w => worth(w).points && !found.has(w)) ?? texts.find(w => found.has(w)) ?? texts[0];
 }
 const labelOf = tiles => tiles.map(index => board.tiles[index].label).join('');
 
 function submit(word) {
   if (word.length < 3) return flash('', '');
-  if (found.includes(word)) { sound.old(); return flash('old', word); }
-  if (!board.solutions.has(word)) { sound.bad(); return flash('bad', word); }
-  found.push(word);
-  flash('good', word + ' +' + pointsOf(word));
-  $('myPoints').textContent = score(found);
-  $('found').prepend(wordItem(word));
+  if (found.has(word)) { sound.old(); return flash('old', word); }
+  const earned = worth(word);
+  if (!earned.points) { sound.bad(); return flash('bad', word); }
+  found.set(word, earned);
+  flash(earned.mark || 'good', `${word} +${earned.points}`);
+  showScores();
+  $('found').prepend(wordItem(word, earned));
   $('found').scrollTop = 0;
-  $('foundTitle').textContent = `Deine Wörter (${found.length})`;
+  $('foundTitle').textContent = `Deine Wörter (${found.size})`;
   sound.good(word.length);
-  if (live) send({ type: 'score', round, points: score(found) });
+  if (earned.mark) sound.extra();
+  if (live) send({ type: 'score', id: myId, round, points: score(found) });
 }
 
 function paint() {
@@ -488,13 +709,20 @@ function paint() {
   $('line').querySelector('polyline').setAttribute('points', centers.join(' '));
 }
 
+function showTyped() {
+  if (dragging) return;
+  path = typed ? findPath(typed) ?? [] : [];
+  paint();
+  path = [];
+}
+
 // Only the inner circle of a tile counts, so diagonal moves do not catch the corner tiles.
 function tileAt(event, reach) {
   const tiles = $('board').querySelectorAll('.tile');
   for (let i = 0; i < tiles.length; i++) {
     const box = tiles[i].getBoundingClientRect();
     const distance = Math.hypot(event.clientX - box.left - box.width / 2, event.clientY - box.top - box.height / 2);
-    if (distance < box.width * reach) return i;
+    if (distance < box.width * (i === RIDER ? 0.6 : reach)) return i;
   }
   return -1;
 }
@@ -517,7 +745,7 @@ $('board').addEventListener('pointermove', event => {
     const last = path[path.length - 1];
     if (tile < 0 || tile === last) continue;
     if (tile === path[path.length - 2]) path.pop();
-    else if (!path.includes(tile) && NEIGHBOURS[last].includes(tile)
+    else if (!path.includes(tile) && neighboursOf(last).includes(tile)
       && board.tiles[last].kind !== 'end' && board.tiles[tile].kind !== 'start') path.push(tile);
   }
   flash('', labelOf(path));
@@ -546,31 +774,31 @@ document.addEventListener('keydown', event => {
   else return;
   event.preventDefault();
   if (key !== 'enter') flash('', typed);
-  path = typed ? findPath(typed) ?? [] : [];
-  paint();
-  path = [];
+  showTyped();
 });
 
 /* ---------- Result ---------- */
-function wordItem(word) {
+function wordItem(word, { points: earned, mark }) {
   const item = document.createElement('li');
+  if (mark) item.className = mark;
   const text = document.createElement('span');
   text.textContent = word.toUpperCase();
   const points = document.createElement('span');
-  points.textContent = pointsOf(word);
+  points.textContent = (MARKS[mark] ?? '') + earned;
   item.append(text, points);
   return item;
 }
 
+const byPoints = ([a, x], [b, y]) => y.points - x.points || (a < b ? -1 : 1);
 function wordCard(title, list, isOnly) {
   const card = document.createElement('div');
   card.className = 'card';
   const heading = document.createElement('h2');
   heading.textContent = title;
   const items = document.createElement('ul');
-  for (const word of [...list].sort((a, b) => pointsOf(b) - pointsOf(a) || (a < b ? -1 : 1))) {
-    const item = wordItem(word);
-    if (isOnly?.(word)) item.className = 'only';
+  for (const [word, earned] of [...list].sort(byPoints)) {
+    const item = wordItem(word, earned);
+    if (isOnly?.(word)) item.classList.add('only');
     items.append(item);
   }
   card.append(heading, items);
@@ -582,27 +810,48 @@ function showResult() {
   finished = true;
   clearTimeout(resultTimer);
   const mine = score(found), cards = [];
-  cards.push(wordCard(`${myName()}: ${mine} Punkte`, found, live && theirWords ? w => !theirWords.includes(w) : null));
-  if (live && theirWords) {
-    const theirs = score(theirWords);
-    if (mine > theirs) wins[0]++;
-    if (theirs > mine) wins[1]++;
-    sound[mine === theirs ? 'draw' : mine > theirs ? 'win' : 'lose']();
-    $('verdict').textContent = mine === theirs ? 'Unentschieden!' : mine > theirs ? 'Gewonnen!' : `${theirName} gewinnt`;
-    $('standing').textContent = `Runde ${mine} : ${theirs} · Siege insgesamt ${wins[0]} : ${wins[1]}. Fett = hat nur einer gefunden.`;
-    cards.push(wordCard(`${theirName}: ${theirs} Punkte`, theirWords, w => !found.includes(w)));
+  if (live) {
+    const ranking = players.filter(player => player.inRound).sort((a, b) => pointsOf(b) - pointsOf(a));
+    const lists = new Map(ranking.map(player => [player, player.id === myId ? found : player.words]));
+    const findersOf = word => [...lists.values()].filter(list => list?.has(word)).length;
+    const top = ranking.filter(player => pointsOf(player) === pointsOf(ranking[0]));
+    const iWin = top.some(player => player.id === myId);
+    sound[!iWin ? 'lose' : top.length > 1 ? 'draw' : 'win']();
+    $('verdict').textContent = top.length === ranking.length ? 'Unentschieden!'
+      : top.length > 1 ? `${top.map(player => player.name).join(' und ')} teilen sich Platz 1`
+      : iWin ? 'Gewonnen!' : `${top[0].name} gewinnt`;
+    if (isHost) {
+      if (top.length === 1) wins.set(top[0].id, (wins.get(top[0].id) ?? 0) + 1);
+      shareRoster();
+    }
+    showStanding();
+    $('standingInfo').textContent = `Fett = hat nur einer gefunden.${{ gold: ' ×2 = mit Gold.', around: ' ↻ = mit dem Buchstaben von außen.' }[mode] ?? ''}`;
+    for (const [player, list] of lists) {
+      const card = wordCard(`${player.name}: ${pointsOf(player)} Punkte`, list ?? [], word => findersOf(word) === 1);
+      if (!list) card.append('Die Wortliste kam nicht an.');
+      cards.push(card);
+    }
   } else {
     $('verdict').textContent = `${mine} Punkte`;
-    $('standing').textContent = live ? `Von ${theirName} kam kein Ergebnis an.`
-      : 'Wer denselben Link öffnet und ohne Live-Verbindung spielt, bekommt genau dieses Brett.';
+    $('standing').textContent = '';
+    $('standingInfo').textContent = 'Wer denselben Link öffnet und ohne Live-Verbindung im selben Modus spielt, bekommt genau dieses Brett.';
+    cards.push(wordCard(`${myName()}: ${mine} Punkte`, found));
   }
-  const missed = [...board.solutions.keys()].filter(w => !found.includes(w) && !theirWords?.includes(w))
-    .sort((a, b) => pointsOf(b) - pointsOf(a) || (a < b ? -1 : 1)).slice(0, 15);
+  const missed = [...board.solutions].filter(([w]) => !found.has(w) && !rivals().some(player => player.words?.has(w)))
+    .map(([w, points]) => [w, { points, mark: '' }]).sort(byPoints).slice(0, 15);
   cards.push(wordCard(`Übersehen (von ${board.solutions.size} möglichen)`, missed));
   $('columns').replaceChildren(...cards);
   $('again').textContent = live ? 'Revanche' : 'Zurück';
-  $('resultStatus').textContent = '';
   show('result');
+  refreshLobby();
+}
+
+function showStanding() {
+  const all = players.filter(player => player.inRound);
+  $('standing').textContent = all.sort((a, b) => pointsOf(b) - pointsOf(a)).map(player => {
+    const place = 1 + all.filter(other => pointsOf(other) > pointsOf(player)).length;
+    return `${place}. ${player.name}: ${pointsOf(player)} Punkte · ${player.wins} ${player.wins === 1 ? 'Sieg' : 'Siege'} insgesamt`;
+  }).join('\n');
 }
 
 /* ---------- Connection ---------- */
@@ -614,36 +863,133 @@ const room = invited ? params.get('room')
 const isHost = !invited || sessionStorage.getItem('word-duel-host') === room;
 const link = `${location.origin}${location.pathname}?room=${room}`;
 const hostId = 'remindery-word-duel-' + room;
-let peer = null, connection = null, theirName = 'Gegner', lastHeard = 0, attempt = null, sameVersion = false, theirVersion = 0;
+// All guests connect to the host, and the host passes everything on.
+const MAX_PLAYERS = 5;
+const myId = crypto.getRandomValues(new Uint32Array(2)).join('-');
+const guests = new Map();   // host only: player id -> connection
+const wins = new Map();     // host only: player id -> rounds won
+let peer = null, connection = null, lastHeard = 0, attempt = null, busy = false, notice = '';
 
-const myName = () => $('name').value.trim() || (isHost ? 'Spieler 1' : 'Spieler 2');
-const connected = () => Boolean(connection?.open);
-const send = message => { if (connected()) connection.send(message); };
+const typedName = () => $('name').value.trim();
+const myName = () => players.find(player => player.id === myId)?.name || typedName() || 'Spieler 1';
+// A guest is connected once the host has put them on the list.
+const connected = () => isHost ? guests.size > 0 : Boolean(connection?.open) && players.length > 1;
+function send(message, except) {
+  if (isHost) { for (const [id, guest] of guests) if (id !== except && guest.open) guest.send(message); }
+  else if (connection?.open) connection.send(message);
+}
 
 function status(text) { $('status').textContent = text; }
 
 function refreshLobby() {
-  $('go').hidden = !connected() || !sameVersion;
+  const present = players.filter(player => player.online);
+  $('go').hidden = !connected() || busy;
   $('offline').hidden = connected();
-  if (connected() && theirVersion && !sameVersion) {
-    status('Das Spiel wurde gerade aktualisiert. Bitte ladet beide die Seite neu.');
-  } else if (connected()) status(`${theirName} ist da.`);
-  else status(isHost ? 'Warte auf deinen Gegner … Lass diese Seite offen.' : 'Verbinde mit deinem Gegner …');
+  let text = isHost ? 'Warte auf Mitspieler … Lass diese Seite offen.' : 'Verbinde mit dem Duell …';
+  if (connected()) {
+    text = busy ? 'Gerade läuft noch eine Runde, danach bist du dabei.' : 'Sind alle da? Dann kann jeder von euch starten.';
+  }
+  for (const card of document.querySelectorAll('.present')) {
+    card.hidden = !present.some(player => player.id === myId);
+    const title = document.createElement('h2'), list = document.createElement('ul');
+    title.textContent = `Wer ist da? ${present.length} von ${MAX_PLAYERS}`;
+    for (const player of present) {
+      const item = document.createElement('li');
+      item.textContent = player.name + (player.id === myId ? ' (du)' : '');
+      list.append(item);
+    }
+    const free = MAX_PLAYERS - present.length;
+    if (free) {
+      const item = document.createElement('li');
+      item.className = 'free';
+      item.textContent = free === 1 ? 'Noch 1 Platz frei' : `Noch ${free} Plätze frei`;
+      list.append(item);
+    }
+    card.replaceChildren(title, list);
+  }
+  status([text, notice].filter(Boolean).join(' '));
+  $('resultStatus').textContent = !live ? '' : connected() ? text : 'Gerade ist niemand verbunden.';
 }
 
-function adopt(next) {
-  next.on('open', () => {
-    if (connected() && connection !== next) {
-      next.send({ type: 'full' });
-      setTimeout(() => next.close(), 500);
-      return;
+/* Host: the list of players */
+function setRoster(list) {
+  players = list.map(player => ({ inRound: false, points: 0, words: null, ...players.find(old => old.id === player.id), ...player }));
+  if (live && !$('game').hidden) showScores();
+  if (live && !$('result').hidden) showStanding();
+  refreshLobby();
+}
+const roundRuns = () => live && !finished;
+function shareRoster() {
+  // Who left stays on the list until the next round, so the result is complete.
+  const list = players.filter(player => player.online || (live && player.inRound))
+    .map(({ id, name, online }) => ({ id, name, online, wins: wins.get(id) ?? 0 }));
+  send({ type: 'players', players: list, busy: roundRuns() });
+  setRoster(list);
+}
+function freeName(name, id) {
+  if (name) return name;
+  const taken = players.filter(player => player.id !== id).map(player => player.name);
+  for (let n = 1; ; n++) if (!taken.includes('Spieler ' + n)) return 'Spieler ' + n;
+}
+function rename(id, name) {
+  const player = players.find(old => old.id === id);
+  if (player) Object.assign(player, { name: freeName(name, id), online: true });
+  else players.push({ id, name: freeName(name, id), online: true, inRound: false, points: 0, words: null });
+  shareRoster();
+}
+
+function welcome(guest) {
+  let id = null, heard = Date.now();
+  const leave = () => {
+    clearInterval(watch);
+    if (guests.get(id) !== guest) return;
+    guests.delete(id);
+    players.find(player => player.id === id).online = false;
+    shareRoster();
+    checkDone();
+  };
+  const watch = setInterval(() => { if (Date.now() - heard > 15000) { guest.close(); leave(); } }, 3000);
+  guest.on('open', () => guest.send({ type: 'hello', name: myName(), version: VERSION }));
+  guest.on('close', leave);
+  guest.on('error', leave);
+  guest.on('data', message => {
+    if (!message || typeof message !== 'object') return;
+    heard = Date.now();
+    if (message.type === 'hello') {
+      const name = String(message.name ?? '').trim().slice(0, 20);
+      if (message.version !== VERSION || typeof message.id !== 'string') {
+        notice = `${name || 'Jemand'} hat noch die alte Fassung offen und muss die Seite neu laden.`;
+        return refreshLobby();
+      }
+      if (!guests.has(message.id) && guests.size >= MAX_PLAYERS - 1) {
+        guest.send({ type: 'full' });
+        setTimeout(() => guest.close(), 500);
+        return;
+      }
+      notice = '';
+      const isNew = id === null, old = guests.get(message.id);
+      id = message.id;
+      guests.set(id, guest);
+      if (old && old !== guest) old.close();
+      rename(id, name);
+      if (isNew) guest.send({ type: 'setup', seconds, mode });
+    } else if (guests.get(id) !== guest) return;
+    else if (message.type === 'go') hostStart();
+    else if (message.type === 'setup') { applySetup(message); send(message, id); }
+    else if (message.type === 'score' || message.type === 'end') {
+      message.id = id;
+      applyRound(message);
+      send(message, id);
     }
+  });
+}
+
+/* Guest: the line to the host */
+function join(next) {
+  next.on('open', () => {
     connection = next;
-    sameVersion = false;
     lastHeard = Date.now();
-    send({ type: 'hello', name: myName(), version: VERSION });
-    if (isHost) send({ type: 'time', seconds });
-    refreshLobby();
+    send({ type: 'hello', id: myId, name: typedName(), version: VERSION });
   });
   next.on('data', message => { if (next === connection) receive(message); });
   next.on('close', () => { if (next === connection) lost(); });
@@ -654,46 +1000,74 @@ function lost() {
   const old = connection;
   connection = null;
   old?.close();
+  // Without the host nobody is reachable. The round goes on with what has arrived so far.
+  for (const player of players) player.online = player.id === myId;
+  if (live) showScores(); else players = [];
+  busy = false;
   refreshLobby();
-  if (!$('result').hidden && live) $('resultStatus').textContent = `${theirName} ist gerade nicht verbunden.`;
-  if (live && !playing && !finished && !$('game').hidden && $('countdown').hidden) showResult();
+  checkDone();
 }
 
 function receive(message) {
   if (!message || typeof message !== 'object') return;
   lastHeard = Date.now();
-  if (message.type === 'hello') {
-    theirName = String(message.name ?? '').slice(0, 20) || 'Gegner';
-    theirVersion = Number(message.version) || 1;
-    sameVersion = theirVersion === VERSION;
-    if (live) $('theirName').textContent = theirName;
-    refreshLobby();
-    if (!$('result').hidden) $('resultStatus').textContent = '';
-  } else if (message.type === 'time') { if ($('game').hidden) setSeconds(message.seconds); }
-  else if (message.type === 'go' && isHost) hostStart();
-  else if (message.type === 'start' && !isHost && sameVersion && Number.isInteger(message.round)) { setSeconds(message.seconds); startRound(message.round, true); }
-  else if (message.type === 'score' && live && message.round === round) {
-    theirPoints = Number(message.points) || 0;
-    $('theirPoints').textContent = theirPoints;
-  } else if (message.type === 'end' && live && message.round === round && Array.isArray(message.words)) {
-    theirWords = [...new Set(message.words)].filter(word => board.solutions.has(word));
-    $('theirPoints').textContent = score(theirWords);
-    if (!playing && $('countdown').hidden) showResult();
-  } else if (message.type === 'full') {
+  if (message.type === 'hello' && message.version !== VERSION) status('Das Spiel wurde gerade aktualisiert. Bitte ladet alle die Seite neu.');
+  else if (message.type === 'players' && Array.isArray(message.players)) {
+    notice = '';
+    busy = Boolean(message.busy) && !roundRuns();
+    setRoster(message.players);
+    checkDone();
+  } else if (message.type === 'setup') applySetup(message);
+  else if (message.type === 'start' && Number.isInteger(message.round) && Array.isArray(message.ids)) {
+    busy = false;
+    setSeconds(message.seconds);
+    setMode(message.mode);
+    startRound(message.round, message.ids);
+  } else if (message.type === 'score' || message.type === 'end') applyRound(message);
+  else if (message.type === 'full') {
     connection = null;
+    players = [];
+    notice = `In diesem Duell sind schon ${MAX_PLAYERS} Spieler. Wird ein Platz frei, kommst du automatisch dazu.`;
     refreshLobby();
-    status('In diesem Duell sind schon zwei Spieler. Öffne die Seite ohne Link für ein eigenes Duell.');
   }
+}
+
+/* Both */
+function applySetup(message) {
+  if (!$('game').hidden) return;
+  setSeconds(message.seconds);
+  setMode(message.mode);
+}
+
+function applyRound(message) {
+  const player = rivals().find(rival => rival.id === message.id);
+  if (!live || message.round !== round || !player) return;
+  if (message.type === 'score') player.points = Number(message.points) || 0;
+  else if (Array.isArray(message.words)) {
+    player.words = new Map();
+    for (const [word, points, mark] of message.words) {
+      const most = (board.solutions.get(word) ?? 0) * (mode === 'gold' ? 2 : 1);
+      if (most) player.words.set(word, { points: Math.min(Number(points) || 0, most), mark: Object.hasOwn(MARKS, mark) ? mark : '' });
+    }
+  }
+  showScores();
+  checkDone();
+}
+
+function checkDone() {
+  if (roundRuns() && !playing && $('countdown').hidden && allDone()) showResult();
 }
 
 let liveRound = Date.now() % 1e9;   // never repeats a board after a reload
 function hostStart() {
-  // Both players may press the button at the same moment: one start is enough.
-  if (live && !finished && !$('game').hidden) return;
-  if (!connected() || !sameVersion) return;
+  // Several players may press the button at the same moment: one start is enough.
+  if (roundRuns() || !connected()) return;
   liveRound++;
-  send({ type: 'start', round: liveRound, seconds });
-  startRound(liveRound, true);
+  live = false;   // the last round is over: drop who has left
+  shareRoster();
+  const ids = players.map(player => player.id);
+  send({ type: 'start', round: liveRound, seconds, mode, ids });
+  startRound(liveRound, ids);
 }
 
 function requestStart() {
@@ -701,20 +1075,20 @@ function requestStart() {
 }
 
 function connectToHost() {
-  if (isHost || connected() || !peer?.open) return;
+  if (isHost || connection?.open || !peer?.open) return;
   attempt?.close();
   attempt = peer.connect(hostId, { reliable: true });
-  adopt(attempt);
+  join(attempt);
 }
 
 function openPeer() {
   peer = isHost ? new Peer(hostId) : new Peer();
   peer.on('open', () => { refreshLobby(); connectToHost(); });
-  peer.on('connection', adopt);
+  if (isHost) peer.on('connection', welcome);
   peer.on('disconnected', () => setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 2000));
   peer.on('error', error => {
     if (error.type === 'peer-unavailable') {
-      if (!connected()) status('Dein Gegner hat die Seite gerade nicht offen. Ich versuche es weiter …');
+      if (!connected()) status('Wer dich eingeladen hat, hat die Seite gerade nicht offen. Ich versuche es weiter …');
     } else if (peer.destroyed || error.type === 'unavailable-id') {
       peer.destroy();
       setTimeout(openPeer, 3000);
@@ -723,11 +1097,10 @@ function openPeer() {
 }
 
 setInterval(() => {
-  if (!connected()) return;
   send({ type: 'ping' });
-  if (Date.now() - lastHeard > 15000) lost();
+  if (connection && Date.now() - lastHeard > 15000) lost();
 }, 3000);
-addEventListener('pagehide', () => connection?.close());
+addEventListener('pagehide', () => { for (const line of [connection, ...guests.values()]) line?.close(); });
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && peer && !peer.destroyed && peer.disconnected) peer.reconnect();
 });
@@ -742,7 +1115,7 @@ async function copy(text, button) {
 $('name').value = localStorage.getItem('word-duel-name') ?? '';
 $('name').addEventListener('change', () => {
   localStorage.setItem('word-duel-name', $('name').value.trim());
-  send({ type: 'hello', name: myName(), version: VERSION });
+  if (isHost) rename(myId, typedName()); else send({ type: 'hello', id: myId, name: typedName(), version: VERSION });
 });
 function showMute() { $('mute').textContent = muted ? 'Ton aus' : 'Ton an'; }
 showMute();
@@ -756,14 +1129,14 @@ $('mute').addEventListener('click', () => {
 $('link').addEventListener('focus', () => $('link').select());
 $('copy').addEventListener('click', () => copy(link, $('copy')));
 $('go').addEventListener('click', requestStart);
-$('offline').addEventListener('click', () => startRound(0, false));
+$('offline').addEventListener('click', () => startRound(0, null));
 $('again').addEventListener('click', () => {
   if (live && connected()) requestStart();
   else { refreshLobby(); show('lobby'); }
 });
 $('share').addEventListener('click', () => copy(
-  live && theirWords ? `Wortduell: ${myName()} ${score(found)} : ${score(theirWords)} ${theirName}`
-    : `Wortduell: ${score(found)} Punkte mit ${found.length} Wörtern in ${seconds} Sekunden. Schaffst du mehr? ${link}`, $('share')));
+  live ? `Wortduell (${MODES[mode].label}): ${players.filter(player => player.inRound).sort((a, b) => pointsOf(b) - pointsOf(a)).map(player => `${player.name} ${pointsOf(player)}`).join(' · ')}`
+    : `Wortduell: ${score(found)} Punkte mit ${found.size} Wörtern in ${seconds} Sekunden (${MODES[mode].label}). Schaffst du mehr? ${link}`, $('share')));
 
 (async () => {
   if (isHost) {
@@ -780,7 +1153,7 @@ $('share').addEventListener('click', () => copy(
     status('Die Wortliste konnte nicht geladen werden. Bitte die Seite neu laden.');
     return;
   }
-  refreshLobby();
+  if (isHost) rename(myId, typedName()); else refreshLobby();
   openPeer();
   if (!isHost) setInterval(connectToHost, 10000);
 })();
