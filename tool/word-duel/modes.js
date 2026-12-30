@@ -47,7 +47,7 @@ const out = process.argv[2];
   check('rules', !rules.goldBad && !rules.rideBad, JSON.stringify(rules));
 
   const drag = async (p, word, hold) => {
-    const points = await p.evaluate(w => findPath(w).map(i => { const r = document.querySelectorAll('.tile')[i].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }), word);
+    const points = await p.evaluate(w => findPath(w).map(i => { const t = document.querySelectorAll('.tile')[i], r = document.getElementById('board').getBoundingClientRect(); return [r.x + t.offsetLeft + t.offsetWidth / 2, r.y + t.offsetTop + t.offsetHeight / 2]; }), word);
     await p.mouse.move(...points[0]); await p.mouse.down();
     for (const q of points.slice(1)) await p.mouse.move(...q, { steps: 8 });
     await hold?.();
@@ -67,7 +67,7 @@ const out = process.argv[2];
   check('mode reaches the host', await a.evaluate('mode') === 'gold');
   await b.screenshot({ path: `${out}/lobby.png`, fullPage: true });
   await b.click('#go'); await both('playing', 8000);
-  const goldWord = p => p.evaluate(() => [...board.solutions].filter(([w]) => w.length >= 4 && !found.has(w) && board.reach.get(w) & (1 << goldTile)).sort((x, y) => y[1] - x[1])[0]);
+  const goldWord = p => p.evaluate(() => [...board.solutions].filter(([w]) => w.length >= 4 && !found.has(w) && wordOf(findPath(w)) === w && board.reach.get(w) & (1 << goldTile)).sort((x, y) => y[1] - x[1])[0]);
   check('same gold plan', await a.evaluate(() => JSON.stringify(board.golds)) === await b.evaluate(() => JSON.stringify(board.golds)));
   const first = await a.evaluate('board.golds[0].from');
   await jump(first - 1); check('no gold yet', await a.evaluate('goldTile') === -1);
@@ -82,7 +82,7 @@ const out = process.argv[2];
   await wait(500); await a.screenshot({ path: `${out}/gold.png` });
   // a word begun in gold counts after the gold is over
   const [late, lateBase] = await goldWord(b);
-  await jump(first + 9.5);
+  await jump(first + 8.5);
   await drag(b, late, () => wait(2500));
   check('held gold word doubles', await b.evaluate(w => found.get(w).points, late) === 2 * lateBase, late);
   await wait(400); check('gold is over', await b.evaluate('goldTile') === -1 && !await b.$('.tile.gold'));

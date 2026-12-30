@@ -1,0 +1,37 @@
+/* C – Arena: e-sports HUD, cut corners, acid lime on graphite */
+@font-face { font-family: Chakra; src: url(fonts/chakra.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: Chakra; src: url(fonts/chakra-medium.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+:root {
+  color-scheme: dark; --cut: 12px;
+  --font: Chakra, system-ui, sans-serif; --display: Chakra, system-ui, sans-serif; --display-weight: 700;
+  --bg: #0C1016; --ink: #EEF3F8; --soft: #93A1B2; --foot: #6F7C8C; --rule: #ffffff1a; --focus: #D4FF3A;
+  --panel: linear-gradient(180deg, #1B2430f2, #131A23f2); --panel-border: 1px solid #ffffff1f; --panel-radius: 0; --panel-shadow: none;
+  --radius: 0; --field: #0A0E13; --field-ink: #fff; --field-border: 1px solid #ffffff33;
+  --button: #2B3746; --button-ink: #fff; --button-border: 0; --button-shadow: inset 0 -3px 0 #0006; --button-shadow-down: none; --press: 2px;
+  --quiet: #ffffff12; --quiet-ink: #DCE5EE; --quiet-border: 0; --quiet-shadow: none;
+  --primary: #D4FF3A; --primary-ink: #10150A; --primary-border: 0; --primary-shadow: inset 0 -4px 0 #7FA300;
+  --picked: linear-gradient(180deg, #D4FF3A, #A8D611); --picked-ink: #10150A; --picked-border: 0; --picked-shadow: none;
+  --avatar-radius: 0; --avatar-border: 0; --avatar-shadow: none;
+  --track: #05080B; --track-border: 0; --time: linear-gradient(90deg, #6E8F00, #D4FF3A); --time-ink: #fff; --time-text: 0 0 6px #000, 0 1px 2px #000;
+  --frame: #10161Ecc; --frame-border: 0; --frame-radius: 0; --frame-shadow: none; --frame-pad: 16px; --gap: 9px;
+  --tile: linear-gradient(180deg, #344253, #222D3A 55%, #1B2430); --tile-ink: #F3F7FB; --tile-border: 0; --tile-radius: 0; --tile-depth: 0 0 0; --tile-shadow: inset 0 2px 0 #6B7F96, inset 0 -5px 0 #0C1218; --tile-text: none;
+  --special: linear-gradient(180deg, #1FC8E8, #0B7C9A); --special-ink: #fff;
+  --on: linear-gradient(180deg, #E4FF7A, #C4F01E); --on-ink: #11170A; --on-line: #fff; --on-shadow: inset 0 -5px 0 #7FA300;
+  --trail: #D4FF3A; --trail-core: #fff; --trail-opacity: .6; --trail-glow: drop-shadow(0 0 5px #D4FF3A);
+  --rail: 2px solid #ffffff26; --ride: #FF4655; --ride-text: #FF7C87; --gold: #FFC83A; --gold-text: #FFC83A; --good: #D4FF3A; --warn: #FFB03A; --bad: #FF4655;
+  --splash: #D4FF3A; --splash-stroke: 0; --curtain: #0C1016; --curtain-ink: #EEF3F8; --step-ink: #10150A;
+  --p1: #1FA8E8; --p2: #FF4655; --p3: #18B36B; --p4: #FF9124; --p5: #9A62FF; --fx: #D4FF3A, #FFFFFF, #1FC8E8; --fx-blend: lighter;
+}
+#bg { background: linear-gradient(115deg, transparent 58%, #D4FF3A0d 58% 60%, transparent 60% 63%, #D4FF3A14 63% 72%, transparent 72%), linear-gradient(115deg, transparent 12%, #FF465512 12% 18%, transparent 18%), repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 44px), repeating-linear-gradient(90deg, #ffffff06 0 1px, transparent 1px 44px), radial-gradient(circle at 50% 0, #223040, #0C1016 65%); }
+.card, button, input, .player, #frame, #timer, .others li { clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+.card { border-top: 3px solid #D4FF3A; }
+.face, .avatar { clip-path: polygon(16% 0, 100% 0, 100% 84%, 84% 100%, 0 100%, 0 16%); }
+.rider .face { clip-path: circle(50%); }
+.avatar::before { display: none; }
+.player.lead { background: linear-gradient(180deg, #3A3110, #1B2430); }
+.player.lead::before { content: "LEAD"; position: absolute; right: 0; top: 0; padding: 2px 6px; font: 700 10px/1.2 var(--display); color: #10150A; background: var(--gold); }
+h1, h2, legend, button, #hint, #splash, .float, label, summary { text-transform: uppercase; letter-spacing: .04em; }
+#splash, #count, #verdict, .float { font-style: italic; }
+#current { letter-spacing: 4px; }
+.podium .step { clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px); }
+.options button { font-size: 14px; letter-spacing: 0; }

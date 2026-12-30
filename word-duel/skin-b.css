@@ -1,0 +1,35 @@
+/* B – Sunny Peaks: classic premium mobile game, chunky ivory tiles in a blue frame */
+@font-face { font-family: Lilita; src: url(fonts/lilita.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Nunito; src: url(fonts/nunito.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+:root {
+  color-scheme: light; --look-ink: #fff;
+  --font: Nunito, system-ui, sans-serif; --display: Lilita, system-ui, sans-serif; --display-weight: 400;
+  --bg: #5CC3F7; --ink: #4A2B12; --soft: #7D5F45; --foot: #17401F; --rule: #4a2b1226; --focus: #1667C9;
+  --panel: linear-gradient(180deg, #FFF9EA, #FBE9C6); --panel-border: 3px solid #fff; --panel-radius: 24px; --panel-shadow: 0 5px 0 #C99B5A, 0 12px 22px #0b3b6640;
+  --radius: 16px; --field: #fff; --field-ink: #4A2B12; --field-border: 3px solid #E3C48F;
+  --button: linear-gradient(180deg, #5DB8FF, #1F7BEA); --button-ink: #fff; --button-border: 3px solid #fff; --button-shadow: inset 0 3px 0 #ffffff80, 0 5px 0 #124F9E; --button-shadow-down: inset 0 3px 0 #ffffff80, 0 1px 0 #124F9E; --press: 4px;
+  --quiet: linear-gradient(180deg, #fff, #F3E1BC); --quiet-ink: #6B431D; --quiet-border: 3px solid #E0BE85; --quiet-shadow: 0 4px 0 #C99B5A;
+  --primary: linear-gradient(180deg, #A6EE4B, #4DB81F); --primary-ink: #fff; --primary-border: 4px solid #fff; --primary-shadow: inset 0 4px 0 #ffffff8c, 0 7px 0 #2E7D10, 0 14px 22px #0004;
+  --picked: linear-gradient(180deg, #FFC94A, #FF9415); --picked-ink: #fff; --picked-border: 3px solid #fff; --picked-shadow: inset 0 3px 0 #ffffff8c, 0 4px 0 #B85B00;
+  --avatar-radius: 50%; --avatar-border: 3px solid #fff; --avatar-shadow: 0 3px 0 #0003;
+  --track: #7A5230; --track-border: 3px solid #fff; --time: linear-gradient(180deg, #B4F05A, #4DB81F); --time-ink: #fff; --time-text: 0 2px 0 #0007, 0 0 4px #0008;
+  --frame: linear-gradient(180deg, #3E9BF5, #1A5DC4); --frame-border: 4px solid #fff; --frame-radius: 32px; --frame-shadow: inset 0 5px 0 #8FCBFF, inset 0 -8px 0 #0F458F, 0 8px 0 #0C3A7A, 0 20px 30px #0005; --frame-pad: 18px; --gap: 10px;
+  --tile: linear-gradient(180deg, #FFFDF4, #FFEFC9 70%, #F8DFA9); --tile-ink: #5A2F0D; --tile-border: 0 solid #fff; --tile-radius: 20%; --tile-depth: 0 6px 0; --tile-shadow: inset 0 3px 0 #fff, 0 6px 0 #C48C43, 0 10px 10px #0004; --tile-text: 0 1px 0 #fff;
+  --special: linear-gradient(180deg, #C9F57C, #6CCB34 75%); --special-ink: #1E4B08;
+  --on: linear-gradient(180deg, #FFD65A, #FF8F1C); --on-ink: #4A1D00; --on-line: #FF5A1F; --on-shadow: inset 0 3px 0 #FFF0B0, 0 3px 0 #B4500A, 0 0 0 4px #ffffffd9, 0 0 24px #FFE07A;
+  --trail: #FF5A1F; --trail-core: #FFF3C4; --trail-opacity: .62; --trail-glow: none;
+  --rail: 5px solid #0F458F80; --ride: #E5349B; --ride-text: #C01C7C; --gold: #FFC21A; --gold-text: #B87400; --good: #3B9A12; --warn: #C96F00; --bad: #E0352B;
+  --splash: #FFD23F; --splash-stroke: 8px #6B2E00; --curtain: linear-gradient(180deg, #2F9BEF, #8FDCFF); --curtain-ink: #fff; --step-ink: #4A2B12;
+  --p1: #1F8BEA; --p2: #EE3F6B; --p3: #39A81E; --p4: #F08A00; --p5: #8E4FE0; --fx: #FFD23F, #FF7A1F, #FFFFFF, #7EDB3A, #5DB8FF; --fx-blend: source-over;
+}
+#bg { background: url(skin-b.svg) center bottom / cover, #5CC3F7; }
+.present li, #found li { font-weight: 800; }
+#lobby .intro { color: #fff; font-family: var(--display); font-size: 18px; text-shadow: 0 2px 0 #0b4b8a99; }
+#logo b { filter: drop-shadow(0 4px 4px #0003); }
+#current { color: #fff; -webkit-text-stroke: 6px #12467F; paint-order: stroke fill; }
+#current.good { color: #C6F56A; } #current.old { color: #FFD23F; } #current.bad { color: #FFB1A8; } #current.around { color: #FFB3E0; }
+#hint { text-shadow: 0 2px 0 #0b4b8a99; }
+#resultStatus, #standingInfo { color: #fff; font-weight: 800; text-shadow: 0 1px 3px #0009; }
+.podium .name { color: #fff; font-family: var(--display); font-weight: 400; font-size: 18px; text-shadow: 0 2px 0 #0007; }
+.podium .step { border: 3px solid #fff; border-bottom: 0; }
+footer { color: #fff; text-shadow: 0 1px 3px #000b; }

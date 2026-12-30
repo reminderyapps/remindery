@@ -6,197 +6,88 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Wortduell</title>
 <link rel="icon" href="/favicon.svg">
-<style>
-:root {
-  --bg: #FAF7F2; --card: #fff; --text: #2B2622; --soft: #6E6258; --line: #EAE2D8;
-  --accent: #B5442F; --on-accent: #fff; --good: #2E7D4F; --warn: #A66A00; --sel: #F6C9BF; --gold: #8A6200; --ride: #1F6A99;
+<link rel="stylesheet" href="base.css?v=4">
+<link rel="stylesheet" href="skin-a.css?v=4" data-look="a">
+<link rel="stylesheet" href="skin-b.css?v=4" data-look="b" media="not all">
+<link rel="stylesheet" href="skin-c.css?v=4" data-look="c" media="not all">
+<script>
+// All three looks are loaded, one is active. Runs before the first paint. Everybody picks for themselves.
+function setLook(look) {
+  for (const sheet of document.querySelectorAll('link[data-look]')) sheet.media = sheet.dataset.look === look ? 'all' : 'not all';
+  for (const button of document.querySelectorAll('#looks button')) button.setAttribute('aria-pressed', button.value === look);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #211A15; --card: #2C231C; --text: #F4EDE4; --soft: #B3A697; --line: #3B3129;
-    --accent: #F2907C; --on-accent: #211A15; --good: #7CCB9A; --warn: #E5B25A; --sel: #6B3A30; --gold: #FFD24A; --ride: #86CBF2;
-  }
-}
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body {
-  margin: 0; background: var(--bg); color: var(--text);
-  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-main { max-width: 460px; margin: 0 auto; padding: 24px 16px 40px; }
-main.wide { max-width: 720px; }
-h1 { margin: 0 0 4px; font-size: 28px; }
-h2 { margin: 0 0 8px; font-size: 18px; }
-p { margin: 0 0 16px; }
-.soft { color: var(--soft); }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
-label { display: block; font-weight: 600; margin-bottom: 4px; }
-input {
-  width: 100%; padding: 12px; font: inherit; color: inherit; background: var(--bg);
-  border: 1px solid var(--line); border-radius: 10px;
-}
-button {
-  font: inherit; font-weight: 600; padding: 12px 20px; border-radius: 10px; cursor: pointer;
-  border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
-}
-button.quiet { background: none; color: var(--accent); }
-.row { display: flex; gap: 8px; flex-wrap: wrap; }
-.row input { flex: 1 1 200px; width: auto; }
-.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
-.bar div { flex: 1; min-width: 0; }
-.bar div:last-child { text-align: right; }
-.name { display: block; font-size: 14px; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.points { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
-#scores { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 8px; }
-#me, #rivals { flex: 1; min-width: 0; }
-#rivals { display: flex; gap: 8px; text-align: right; }
-#rivals div { flex: 1; min-width: 0; }
-#rivals.many { flex: 1 0 100%; text-align: left; }
-#rivals.many .points { font-size: 20px; line-height: 1.3; }
-#rivals.many div { padding: 4px 8px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
-#rivals .away { opacity: .5; }
-.points { display: block; }
-.points.lead { color: var(--good); }
-#clock { flex: 0 0 auto; font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
-#clock.low { color: var(--accent); }
-#current { height: 40px; text-align: center; font-size: 24px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
-#current.good { color: var(--good); }
-#current.gold { color: var(--gold); }
-#current.around { color: var(--ride); }
-#current.old { color: var(--warn); }
-#current.bad { color: var(--soft); text-decoration: line-through; }
-#board {
-  position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-  width: min(100%, 62vh); margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer;
-}
-.tile {
-  aspect-ratio: 1; display: grid; place-items: center; font-size: 36px; font-weight: 700; text-transform: uppercase;
-  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-}
-.tile { position: relative; }
-.tile small { position: absolute; right: 8px; bottom: 4px; font-size: 13px; font-weight: 600; color: var(--soft); }
-.tile.special { border: 2px solid var(--good); }
-.tile.special span { font-size: 24px; }
-.tile.on { background: var(--sel); border-color: var(--accent); }
-.tile.gold { background: linear-gradient(145deg, #FFE99A, #F7C331 55%, #E0A100); border: 2px solid #B98300; color: #3A2A00; }
-.tile.gold small { color: #3A2A00; }
-.tile.gold.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
-.tile.gold::before { content: "×2"; position: absolute; left: 8px; top: 4px; font-size: 14px; line-height: 1.4; }
-/* Empties while the letter is gold: same length as GOLD_SECONDS */
-.tile.gold::after {
-  content: ""; position: absolute; left: 8px; right: 30px; bottom: 9px; height: 4px; border-radius: 2px;
-  background: #3A2A00; transform-origin: left; animation: drain 10s linear forwards;
-}
-@keyframes drain { to { transform: scaleX(0); } }
-/* Around the Word: a ring for the travelling letter outside the 16 tiles */
-#board.around {
-  container-type: inline-size; aspect-ratio: 1; gap: 6px;
-  grid-template: 13fr repeat(4, minmax(0, 16fr)) 13fr / 13fr repeat(4, minmax(0, 16fr)) 13fr;
-}
-#board.around::before { content: ""; position: absolute; inset: 6.4%; border: 2px solid var(--line); border-radius: 9%; }
-#board.around .tile { font-size: 30px; }
-#board.around .rider, .next { place-self: center; width: 12.6cqw; aspect-ratio: 1; border-radius: 50%; }
-#board.around .rider { z-index: 1; font-size: 22px; background: #1F6A99; border: 2px solid #1F6A99; color: #fff; }
-#board.around .rider.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
-.rider small { display: none; }
-.next { border: 2px dashed var(--ride); opacity: .5; }
-#side { margin-top: 16px; }
-#side .bar { margin-bottom: 8px; }
-#side h2 { margin: 0; }
-#mute { padding: 6px 12px; font-size: 14px; }
-#mute, #foundTitle { white-space: nowrap; }
-.tile span { position: relative; z-index: 1; }  /* letters stay above the line */
-#line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--accent); opacity: .5; }
-#line polyline { fill: none; stroke: currentColor; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
-#line circle { fill: currentColor; }
-#found { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 16px; align-content: start; }
-#found li { padding: 4px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-#found li span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
-#found li:first-child { color: var(--good); font-weight: 700; }
-li.gold, #found li.gold { color: var(--gold); }
-li.around, #found li.around { color: var(--ride); }
-@media (min-width: 720px) {
-  main.play { max-width: 760px; }
-  #game { display: grid; grid-template-columns: minmax(0, 428px) minmax(0, 1fr); gap: 24px; }
-  #side { margin: 0; position: relative; }
-  #side .card { position: absolute; inset: 0; margin: 0; display: flex; flex-direction: column; }
-  #found { flex: 1; overflow-y: auto; grid-template-columns: 1fr; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  #found li:first-child { animation: arrive .25s ease-out; }
-  .tile.gold { animation: strike .45s ease-out, glow 1.2s .45s ease-in-out infinite alternate; }
-  .tile.gold.on { animation: none; }
-  @keyframes strike { 40% { transform: scale(1.14) rotate(-3deg); } }
-  @keyframes glow { from { box-shadow: 0 0 4px #F7C331; } to { box-shadow: 0 0 20px 3px #F7C331; } }
-  @keyframes arrive { from { opacity: 0; transform: translateY(-8px); } }
-}
-.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-.columns .card { margin: 0; }
-ul { list-style: none; margin: 0; padding: 0; }
-li { display: flex; justify-content: space-between; gap: 8px; }
-li.only { font-weight: 700; }
-#countdown {
-  position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: var(--bg); font-size: 120px; font-weight: 700;
-  align-content: center; text-align: center; line-height: 1.2;
-}
-.present li { justify-content: flex-start; align-items: center; padding: 4px 0; font-weight: 600; overflow-wrap: anywhere; }
-.present li::before { content: ""; flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: var(--good); }
-.present li.free { font-weight: 400; color: var(--soft); }
-.present li.free::before { background: none; border: 2px dashed var(--soft); }
-#standing { white-space: pre-line; font-weight: 600; }
-#hint { white-space: pre-line; min-height: 56px; padding: 0 16px; font-size: 20px; font-weight: 600; }
-.choice { border: 0; margin: 0 0 16px; padding: 0; }
-.choice legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
-.choice button { padding: 8px 12px; margin: 0 4px 4px 0; }
-.choice p { margin: 4px 0 0; font-size: 14px; color: var(--soft); }
-footer { font-size: 13px; color: var(--soft); max-width: 460px; margin: 0 auto; padding: 0 16px 24px; }
-footer a { color: inherit; }
-</style>
+let look = localStorage.getItem('word-duel-look');
+if (!['a', 'b', 'c'].includes(look)) look = 'a';
+setLook(look);
+</script>
 </head>
 <body>
+<div id="bg" aria-hidden="true"></div>
 <main id="main">
+  <div id="looks" role="group" aria-label="Aussehen">
+    <span>Look</span>
+    <button class="quiet" value="a" title="Neon Night" aria-label="Look A: Neon Night">A</button>
+    <button class="quiet" value="b" title="Sunny Peaks" aria-label="Look B: Sunny Peaks">B</button>
+    <button class="quiet" value="c" title="Arena" aria-label="Look C: Arena">C</button>
+  </div>
   <section id="lobby">
-    <h1>Wortduell</h1>
-    <p class="soft">16 Buchstaben, gleiches Brett für alle, 2 bis 5 Spieler. Wer die meisten Punkte holt, gewinnt.</p>
-    <div class="card">
-      <label for="name">Dein Name</label>
-      <input id="name" maxlength="20" autocomplete="off">
-    </div>
-    <div class="card" id="invite" hidden>
-      <h2>Link an deine Mitspieler schicken</h2>
-      <div class="row">
-        <input id="link" readonly aria-label="Link zum Duell">
-        <button id="copy">Kopieren</button>
+    <h1 id="logo" aria-label="Wortduell"><div><b><i class="face"></i>W</b><b><i class="face"></i>O</b><b><i class="face"></i>R</b><b><i class="face"></i>T</b></div><div><b><i class="face"></i>D</b><b><i class="face"></i>U</b><b><i class="face"></i>E</b><b><i class="face"></i>L</b><b><i class="face"></i>L</b></div></h1>
+    <p class="intro">Gleiches Brett für alle, 2 bis 5 Spieler. Die meisten Punkte gewinnen.</p>
+    <div class="halves">
+      <div>
+        <div class="card">
+          <label for="name">Dein Name</label>
+          <input id="name" maxlength="20" autocomplete="off">
+        </div>
+        <div class="card" id="invite" hidden>
+          <h2>Mitspieler einladen</h2>
+          <div class="row">
+            <input id="link" readonly aria-label="Link zum Duell">
+            <button id="copy">Link kopieren</button>
+          </div>
+        </div>
+        <div class="card present" hidden></div>
+      </div>
+      <div>
+        <div class="card">
+          <fieldset class="choice mode"><legend>Spielmodus</legend></fieldset>
+          <fieldset class="choice time"><legend>Rundenzeit</legend></fieldset>
+          <div id="start">
+            <p id="status" role="status">Wörter werden geladen …</p>
+            <button id="go" class="primary" hidden>Los geht’s</button>
+            <button id="offline" class="quiet" hidden>Allein üben</button>
+          </div>
+        </div>
+        <details class="card"><summary>So wird gespielt</summary>
+          <p>Wörter ab 3 Buchstaben: über benachbarte Felder ziehen (auch schräg, jedes Feld nur einmal) oder eintippen und Enter drücken. ß zählt als SS.</p>
+          <p>Jeder Buchstabe hat einen Punktwert, seltene zählen mehr. Lange Wörter geben Bonus: 5 Buchstaben × 1,5, 6 und 7 × 2, ab 8 × 2,5.</p>
+          <p>In Classic und Gold gibt es oft ein grünes Spezialfeld: ST (beide Buchstaben zusammen), A/O (einer von beiden), VER- (nur am Wortanfang) oder -UNG (nur am Wortende).</p>
+        </details>
       </div>
     </div>
-    <div class="card present" hidden></div>
-    <div class="card">
-      <fieldset class="choice mode"><legend>Spielmodus</legend></fieldset>
-      <fieldset class="choice time"><legend>Rundenzeit</legend></fieldset>
-      <p id="status" role="status">Wörter werden geladen …</p>
-      <div class="row">
-        <button id="go" hidden>Los geht’s</button>
-        <button id="offline" class="quiet" hidden>Ohne Live-Verbindung spielen</button>
-      </div>
-    </div>
-    <p class="soft">Wörter ab 3 Buchstaben: über benachbarte Felder ziehen (auch schräg, jedes Feld nur einmal) oder eintippen und Enter drücken. ß zählt als SS.</p>
-    <p class="soft">Jeder Buchstabe hat einen Punktwert, seltene zählen mehr. Lange Wörter geben Bonus: 5 Buchstaben × 1,5, 6 und 7 × 2, ab 8 × 2,5.</p>
-    <p class="soft">In Classic und Gold gibt es oft ein grünes Spezialfeld: ST (beide Buchstaben zusammen), A/O (einer von beiden), VER- (nur am Wortanfang) oder -UNG (nur am Wortende).</p>
   </section>
 
   <section id="game" hidden>
-    <div>
-    <div id="scores">
-      <div id="me"><span class="name" id="myName"></span><span class="points" id="myPoints">0</span></div>
-      <span id="clock"></span>
-      <div id="rivals"></div>
-    </div>
-    <div id="current"></div>
-    <div id="board"></div>
+    <div id="table">
+      <div id="scores">
+        <div id="me" class="player"><span class="avatar"></span><span class="name" id="myName"></span><span class="points" id="myPoints">0</span><span class="meter"><i></i></span></div>
+        <div id="rivals"></div>
+      </div>
+      <div id="play">
+        <div id="hud">
+          <div id="timer"><div id="timeLeft"></div><span id="clock"></span></div>
+          <button id="mute" class="quiet"></button>
+        </div>
+        <div id="current"></div>
+        <div id="stage">
+          <div id="frame"><div id="board"></div></div>
+          <div id="splash" aria-hidden="true"></div>
+        </div>
+      </div>
     </div>
     <div id="side">
       <div class="card">
-        <div class="bar"><h2 id="foundTitle"></h2><button id="mute" class="quiet"></button></div>
+        <h2 id="foundTitle"></h2>
         <ul id="found"></ul>
       </div>
     </div>
@@ -204,21 +95,26 @@ footer a { color: inherit; }
 
   <section id="result" hidden>
     <h1 id="verdict"></h1>
-    <p id="standing"></p>
-    <p id="standingInfo" class="soft"></p>
-    <div class="row" style="margin-bottom:16px">
-      <button id="again">Revanche</button>
+    <div id="standing"></div>
+    <div class="row" id="actions">
+      <button id="again" class="primary">Revanche</button>
       <button id="share" class="quiet">Ergebnis kopieren</button>
     </div>
-    <div class="card present" hidden></div>
-    <fieldset class="choice mode"><legend>Spielmodus für die nächste Runde</legend></fieldset>
-    <fieldset class="choice time"><legend>Rundenzeit für die nächste Runde</legend></fieldset>
-    <p id="resultStatus" class="soft" role="status"></p>
+    <p id="resultStatus" role="status"></p>
+    <div id="nextRound">
+      <div class="card present" hidden></div>
+      <div class="card">
+        <fieldset class="choice mode"><legend>Nächster Modus</legend></fieldset>
+        <fieldset class="choice time"><legend>Rundenzeit</legend></fieldset>
+      </div>
+    </div>
+    <p id="standingInfo"></p>
     <div class="columns" id="columns"></div>
   </section>
 </main>
 <div id="countdown" hidden><div id="count"></div><div id="hint"></div></div>
-<footer>Die beiden Browser verbinden sich direkt, vermittelt über den Dienst PeerJS; dabei werden IP-Adressen übertragen. Gespeichert werden nur dein Name, Spielmodus, Rundenzeit und Toneinstellung in deinem Browser. <a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a></footer>
+<canvas id="fx" aria-hidden="true"></canvas>
+<footer>Die beiden Browser verbinden sich direkt, vermittelt über den Dienst PeerJS; dabei werden IP-Adressen übertragen. Gespeichert werden nur dein Name, Spielmodus, Rundenzeit, Look und Toneinstellung in deinem Browser. <a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a></footer>
 
 <script src="peerjs.min.js"></script>
 <script>
@@ -254,6 +150,21 @@ const WEIGHTS = { e: 151, t: 70, s: 70, r: 75, n: 75, a: 72, l: 54, i: 56, u: 42
   k: 26, p: 20, d: 26, f: 19, c: 12, z: 12, 'ä': 10, w: 11, 'ü': 8, 'ö': 6, v: 5, y: 1, j: 2, x: 1 };
 const $ = id => document.getElementById(id);
 
+const ICONS = {
+  classic: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor"/>',
+  gold: '<path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.5 1.2 6.4L12 17.3l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="currentColor"/>',
+  around: '<rect x="8" y="8" width="8" height="8" rx="2"/><path d="M3 8.5V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-3"/><circle cx="3" cy="11.5" r="2" fill="currentColor"/>',
+  loud: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',
+  silent: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
+};
+const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+function options(group) {
+  const box = document.createElement('div');
+  box.className = 'options';
+  group.append(box);
+  return box;
+}
+
 /* ---------- Mode and round length ---------- */
 let seconds = DEFAULT_SECONDS;
 const stored = Number(localStorage.getItem('word-duel-seconds'));
@@ -262,22 +173,22 @@ function setSeconds(value) {
   if (!TIMES.includes(value)) return;
   seconds = value;
   for (const button of document.querySelectorAll('.time button')) {
-    const active = Number(button.value) === seconds;
-    button.classList.toggle('quiet', !active);
-    button.setAttribute('aria-pressed', active);
+    button.setAttribute('aria-pressed', Number(button.value) === seconds);
   }
 }
 for (const group of document.querySelectorAll('.time')) {
+  const box = options(group);
   for (const value of TIMES) {
     const button = document.createElement('button');
     button.value = value;
+    button.className = 'quiet';
     button.textContent = value + ' s';
     button.addEventListener('click', () => {
       setSeconds(value);
       localStorage.setItem('word-duel-seconds', value);
       send({ type: 'setup', seconds, mode });
     });
-    group.append(button);
+    box.append(button);
   }
 }
 setSeconds(seconds);
@@ -288,23 +199,25 @@ function setMode(value) {
   mode = value;
   for (const group of document.querySelectorAll('.mode')) {
     for (const button of group.querySelectorAll('button')) {
-      button.classList.toggle('quiet', button.value !== mode);
       button.setAttribute('aria-pressed', button.value === mode);
     }
     group.querySelector('p').textContent = MODES[mode].about;
   }
 }
 for (const group of document.querySelectorAll('.mode')) {
+  const box = options(group);
   for (const [value, { label }] of Object.entries(MODES)) {
     const button = document.createElement('button');
     button.value = value;
-    button.textContent = label;
+    button.className = 'quiet';
+    button.innerHTML = icon(value);
+    button.append(label);
     button.addEventListener('click', () => {
       setMode(value);
       localStorage.setItem('word-duel-mode', value);
       send({ type: 'setup', seconds, mode });
     });
-    group.append(button);
+    box.append(button);
   }
   group.append(document.createElement('p'));
 }
@@ -520,6 +433,125 @@ function wakeAudio() {
 }
 for (const type of ['pointerdown', 'pointerup', 'keydown']) document.addEventListener(type, wakeAudio, true);
 
+/* ---------- Effects ---------- */
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const skin = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const canvas = $('fx'), paper = canvas.getContext('2d');
+let bits = [], drawing = false, lastFrame = 0, blend = '';
+
+function throwBits(x, y, count, colors, { speed = 240, life = 0.7, size = 6, gravity = 420, paperlike = false } = {}) {
+  if (calm.matches) return;
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2, force = speed * (0.3 + Math.random() * 0.7), time = life * (0.6 + Math.random() * 0.4);
+    bits.push({ x, y, vx: Math.cos(angle) * force, vy: Math.sin(angle) * force, left: time, life: time, size: size * (0.5 + Math.random() * 0.8),
+      color: colors[Math.floor(Math.random() * colors.length)], turn: Math.random() * 6, spin: (Math.random() - 0.5) * 14, gravity, paperlike });
+  }
+  if (bits.length > 900) bits = bits.slice(-900);
+  if (drawing) return;
+  drawing = true;
+  blend = skin('--fx-blend');
+  lastFrame = performance.now();
+  requestAnimationFrame(draw);
+}
+function draw(now) {
+  const step = Math.min(0.05, Math.max(0, now - lastFrame) / 1000), ratio = Math.min(2, devicePixelRatio);
+  lastFrame = now;
+  const width = Math.round(innerWidth * ratio), height = Math.round(innerHeight * ratio);
+  if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+  paper.setTransform(ratio, 0, 0, ratio, 0, 0);
+  paper.clearRect(0, 0, innerWidth, innerHeight);
+  bits = bits.filter(bit => (bit.left -= step) > 0 && bit.y < innerHeight + 40);
+  for (const bit of bits) {
+    bit.vy += bit.gravity * step;
+    if (bit.paperlike) { bit.vx *= 1 - 1.2 * step; bit.vy = Math.min(bit.vy, 230); }
+    bit.x += bit.vx * step; bit.y += bit.vy * step; bit.turn += bit.spin * step;
+    const fade = Math.min(1, bit.left / bit.life * 2);
+    paper.globalAlpha = fade;
+    paper.fillStyle = bit.color;
+    paper.globalCompositeOperation = bit.paperlike ? 'source-over' : blend;
+    if (bit.paperlike) {
+      paper.save();
+      paper.translate(bit.x, bit.y); paper.rotate(bit.turn); paper.scale(1, Math.cos(bit.turn * 1.7));
+      paper.fillRect(-bit.size / 2, -bit.size / 3, bit.size, bit.size * 0.66);
+      paper.restore();
+    } else {
+      paper.beginPath(); paper.arc(bit.x, bit.y, bit.size * 0.5 * (0.4 + 0.6 * fade), 0, 7); paper.fill();
+    }
+  }
+  drawing = bits.length > 0;
+  if (drawing) requestAnimationFrame(draw); else paper.clearRect(0, 0, innerWidth, innerHeight);
+}
+const sparkColors = () => skin('--fx').split(',').map(color => color.trim());
+const goldColors = ['#FFD24A', '#FFF3B0', '#FFA51F'];
+function middle(element) {
+  const box = element.getBoundingClientRect();
+  return [box.left + box.width / 2, box.top + box.height / 2];
+}
+function replay(element, name) {
+  element.classList.remove(name);
+  void element.offsetWidth;
+  element.classList.add(name);
+}
+
+// The tiles of the word jump one after the other, then its points fly to the score.
+function celebrate(route, { points, mark }) {
+  if (calm.matches || !route.length) return;
+  const tiles = $('board').querySelectorAll('.tile'), colors = mark === 'gold' ? goldColors : sparkColors();
+  route.forEach((index, n) => {
+    tiles[index].style.setProperty('--n', n);
+    replay(tiles[index], 'hit');
+    setTimeout(() => throwBits(...middle(tiles[index]), mark || points >= 20 ? 16 : 8, colors, { speed: 200 + points * 4 }), n * 35 + 80);
+  });
+  const [x, y] = middle(tiles[route[route.length - 1]]), [toX, toY] = middle($('myPoints'));
+  const label = document.createElement('div');
+  label.className = 'float';
+  label.textContent = '+' + points;
+  label.style.left = x + 'px'; label.style.top = y + 'px';
+  document.body.append(label);
+  label.animate([
+    { transform: 'translate(-50%, -50%) scale(.4)', opacity: 0 },
+    { transform: 'translate(-50%, -160%) scale(1.25)', opacity: 1, offset: 0.25 },
+    { transform: 'translate(-50%, -170%) scale(1.1)', opacity: 1, offset: 0.55, easing: 'cubic-bezier(.6, 0, .8, .4)' },
+    { transform: `translate(calc(-50% + ${toX - x}px), calc(-50% + ${toY - y}px)) scale(.5)`, opacity: 0.4 },
+  ], { duration: 850, easing: 'ease-out' }).onfinish = () => label.remove();
+  const praise = points >= 45 ? 'Wahnsinn!' : points >= 28 ? 'Mega!' : points >= 16 ? 'Stark!' : '';
+  if (praise) splash(praise);
+}
+function splash(text) {
+  $('splash').textContent = text;
+  $('splash').animate([
+    { transform: 'translate(-50%, -50%) scale(.3) rotate(-8deg)', opacity: 0 },
+    { transform: 'translate(-50%, -50%) scale(1.1) rotate(-4deg)', opacity: 1, offset: 0.2 },
+    { transform: 'translate(-50%, -50%) scale(1) rotate(-4deg)', opacity: 1, offset: 0.65 },
+    { transform: 'translate(-50%, -90%) scale(1) rotate(-4deg)', opacity: 0 },
+  ], { duration: 950, easing: 'ease-out' });
+}
+function confetti() {
+  const colors = [1, 2, 3, 4, 5].map(n => skin('--p' + n)).concat(goldColors);
+  for (let wave = 0; wave < 5; wave++) {
+    setTimeout(() => {
+      for (const x of [0.1, 0.5, 0.9]) throwBits(innerWidth * x, innerHeight * (0.1 + Math.random() * 0.2), 34, colors, { speed: 520, life: 3.4, size: 13, gravity: 260, paperlike: true });
+    }, 500 + wave * 260);
+  }
+}
+// Numbers count up instead of jumping.
+function roll(element, value) {
+  const from = Number(element.dataset.value ?? 0);
+  element.dataset.value = value;
+  if (calm.matches || value <= from) { element.textContent = value; return; }
+  const began = performance.now();
+  const next = now => {
+    if (Number(element.dataset.value) !== value) return;
+    const part = Math.min(1, (now - began) / 400);
+    element.textContent = Math.round(from + (value - from) * part);
+    if (part < 1) requestAnimationFrame(next);
+  };
+  requestAnimationFrame(next);
+}
+function bump(element) {
+  if (!calm.matches) element.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.09)', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
+}
+
 /* ---------- Round ---------- */
 // `found` and the `words` of a player: word -> { points, mark }
 let board = null, found = new Map(), path = [], typed = '', dragging = false;
@@ -531,30 +563,47 @@ let players = [];
 const rivals = () => players.filter(player => player.inRound && player.id !== myId);
 const pointsOf = player => player.id === myId ? score(found) : player.words ? score(player.words) : player.points;
 
-function showScores() {
-  const all = live ? [pointsOf({ id: myId }), ...rivals().map(pointsOf)] : [];
-  const lead = Math.max(1, ...all);
-  $('myPoints').textContent = score(found);
-  $('myPoints').classList.toggle('lead', live && score(found) === lead);
-  $('rivals').classList.toggle('many', live && rivals().length > 1);
-  $('rivals').replaceChildren(...(live ? rivals() : []).map(player => {
-    const box = document.createElement('div'), name = document.createElement('span'), points = document.createElement('span');
-    box.classList.toggle('away', !player.online);
-    name.className = 'name';
-    name.textContent = player.name;
-    points.className = 'points';
-    points.textContent = pointsOf(player);
-    points.classList.toggle('lead', pointsOf(player) === lead);
-    box.append(name, points);
-    return box;
-  }));
+// Everybody has a colour and an initial, the same in all browsers.
+function dress(avatar, player) {
+  avatar.dataset.initial = [...player.name][0]?.toUpperCase() ?? '?';
+  avatar.closest('[data-player]').style.setProperty('--p', `var(--p${Math.max(0, players.findIndex(({ id }) => id === player.id)) % 5 + 1})`);
 }
-
+function playerBox(player, tag = 'div') {
+  const box = document.createElement(tag);
+  box.dataset.player = player.id;
+  box.innerHTML = '<span class="avatar"></span><span class="name"></span>';
+  box.querySelector('.name').textContent = player.name;
+  dress(box.querySelector('.avatar'), player);
+  return box;
+}
+function showScores() {
+  const me = { id: myId, name: myName() }, others = live ? rivals() : [];
+  const lead = Math.max(1, ...[me, ...others].map(pointsOf));
+  if ([...$('rivals').children].map(box => box.dataset.player).join() !== others.map(player => player.id).join()) {
+    $('rivals').replaceChildren(...others.map(player => {
+      const box = playerBox(player);
+      box.classList.add('player');
+      box.insertAdjacentHTML('beforeend', '<span class="points">0</span><span class="meter"><i></i></span>');
+      return box;
+    }));
+  }
+  $('me').dataset.player = myId;
+  [me, ...others].forEach((player, i) => {
+    const box = i ? $('rivals').children[i - 1] : $('me'), points = box.querySelector('.points'), value = pointsOf(player);
+    box.querySelector('.name').textContent = player.name;
+    dress(box.querySelector('.avatar'), player);
+    if (value > Number(points.dataset.value ?? 0)) bump(box);
+    roll(points, value);
+    box.querySelector('.meter i').style.transform = `scaleX(${value / lead})`;
+    box.classList.toggle('lead', live && value === lead);
+    box.classList.toggle('away', Boolean(i) && !player.online);
+  });
+}
 
 function show(section) {
   for (const id of ['lobby', 'game', 'result']) $(id).hidden = id !== section;
-  $('main').classList.toggle('wide', section === 'result');
-  $('main').classList.toggle('play', section === 'game');
+  document.body.classList.toggle('playing', section === 'game');
+  scrollTo(0, 0);
 }
 
 // `ids`: who plays along, or null for a round without connection.
@@ -572,19 +621,24 @@ function startRound(number, ids) {
     if (board.rides && i !== RIDER) tile.style.gridArea = `${(i >> 2) + 2} / ${(i % 4) + 2}`;
     const label = document.createElement('span');
     label.textContent = letter;
-    const points = document.createElement('small');
+    const points = document.createElement('small'), face = document.createElement('i');
     points.textContent = value;
-    tile.append(label, points);
+    face.className = 'face';
+    tile.style.setProperty('--i', i);
+    tile.append(face, label, points);
     return tile;
   }));
-  $('board').insertAdjacentHTML('beforeend', '<svg id="line" aria-hidden="true"><circle r="0"/><polyline/></svg>');
+  $('board').insertAdjacentHTML('beforeend', '<svg id="line" aria-hidden="true"><circle r="0"/><polyline/><polyline class="core"/></svg>');
   if (board.rides) {
     $('board').insertAdjacentHTML('beforeend', '<div class="next" aria-hidden="true"></div>');
     placeRider();
   }
   $('myName').textContent = myName();
+  $('myPoints').dataset.value = 0;
+  for (const points of $('rivals').querySelectorAll('.points')) points.dataset.value = 0;
   showScores();
   showClock(seconds);
+  $('timeLeft').style.transform = 'scaleX(1)';
   $('found').replaceChildren();
   $('foundTitle').textContent = 'Deine Wörter';
   $('current').textContent = '';
@@ -592,6 +646,7 @@ function startRound(number, ids) {
   show('game');
   let left = 3;
   $('count').textContent = left;
+  replay($('count'), 'punch');
   const specialLabel = board.tiles.find(tile => tile.kind)?.label.toUpperCase();
   $('hint').textContent = [
     mode === 'gold' && 'Gold: Wörter mit dem goldenen Buchstaben zählen doppelt',
@@ -601,10 +656,12 @@ function startRound(number, ids) {
   $('countdown').hidden = false;
   sound.count();
   countdownTimer = setInterval(() => {
-    if (--left > 0) { $('count').textContent = left; sound.count(); return; }
+    if (--left > 0) { $('count').textContent = left; replay($('count'), 'punch'); sound.count(); return; }
     clearInterval(countdownTimer);
     $('countdown').hidden = true;
     playing = true;
+    replay($('board'), 'deal');
+    splash('Los!');
     sound.start();
     endsAt = Date.now() + seconds * 1000;
     tick();
@@ -614,7 +671,7 @@ function startRound(number, ids) {
 
 function showClock(left) {
   $('clock').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
-  $('clock').classList.toggle('low', left <= 10);
+  $('timer').classList.toggle('low', left <= 10);
 }
 
 function placeRider() {
@@ -629,7 +686,11 @@ function moveExtras(gold) {
   if (gold !== goldTile && !holds(goldTile)) {
     goldTile = gold;
     $('board').querySelectorAll('.tile').forEach((tile, i) => tile.classList.toggle('gold', i === gold));
-    if (gold >= 0) sound.goldAppears();
+    if (gold >= 0) {
+      sound.goldAppears();
+      throwBits(...middle($('board').children[gold]), 46, goldColors, { speed: 420, life: 0.9, size: 8 });
+      if (!dragging && !typed) flash('gold', board.tiles[gold].label + ' = Gold!');
+    }
     showTyped();
   }
   if (board.rides && playing && stopAt(elapsed()) !== riderStop && !holds(RIDER)) {
@@ -649,6 +710,7 @@ function moveExtras(gold) {
 function tick() {
   const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
   showClock(left);
+  $('timeLeft').style.transform = `scaleX(${Math.max(0, (endsAt - Date.now()) / 1000 / seconds)})`;
   if (left !== lastSecond && left > 0 && left <= 10) sound.hurry();
   lastSecond = left;
   moveExtras(left ? goldAt(elapsed()) : -1);
@@ -683,11 +745,11 @@ function wordOf(tiles) {
 }
 const labelOf = tiles => tiles.map(index => board.tiles[index].label).join('');
 
-function submit(word) {
+function submit(word, route = findPath(word) ?? []) {
   if (word.length < 3) return flash('', '');
-  if (found.has(word)) { sound.old(); return flash('old', word); }
+  if (found.has(word)) { sound.old(); replay($('frame'), 'shake'); return flash('old', word); }
   const earned = worth(word);
-  if (!earned.points) { sound.bad(); return flash('bad', word); }
+  if (!earned.points) { sound.bad(); replay($('frame'), 'shake'); return flash('bad', word); }
   found.set(word, earned);
   flash(earned.mark || 'good', `${word} +${earned.points}`);
   showScores();
@@ -696,17 +758,23 @@ function submit(word) {
   $('foundTitle').textContent = `Deine Wörter (${found.size})`;
   sound.good(word.length);
   if (earned.mark) sound.extra();
+  celebrate(route, earned);
   if (live) send({ type: 'score', id: myId, round, points: score(found) });
 }
 
-function paint() {
+// `tip`: where the finger is, so the trail follows it.
+function paint(tip) {
   const tiles = $('board').querySelectorAll('.tile');
   tiles.forEach((tile, i) => tile.classList.toggle('on', path.includes(i)));
   const centers = path.map(i => [tiles[i].offsetLeft + tiles[i].offsetWidth / 2, tiles[i].offsetTop + tiles[i].offsetHeight / 2]);
   const start = $('line').querySelector('circle');
   start.setAttribute('r', centers.length ? 12 : 0);
   if (centers.length) { start.setAttribute('cx', centers[0][0]); start.setAttribute('cy', centers[0][1]); }
-  $('line').querySelector('polyline').setAttribute('points', centers.join(' '));
+  if (tip && centers.length) {
+    const box = $('board').getBoundingClientRect();
+    centers.push([tip.clientX - box.left, tip.clientY - box.top]);
+  }
+  for (const line of $('line').querySelectorAll('polyline')) line.setAttribute('points', centers.join(' '));
 }
 
 function showTyped() {
@@ -718,11 +786,13 @@ function showTyped() {
 
 // Only the inner circle of a tile counts, so diagonal moves do not catch the corner tiles.
 function tileAt(event, reach) {
-  const tiles = $('board').querySelectorAll('.tile');
+  // Measured by the place in the grid, not by what is drawn: tiles may still be flying in.
+  const tiles = $('board').querySelectorAll('.tile'), board = $('board').getBoundingClientRect();
+  const x = event.clientX - board.left, y = event.clientY - board.top;
   for (let i = 0; i < tiles.length; i++) {
-    const box = tiles[i].getBoundingClientRect();
-    const distance = Math.hypot(event.clientX - box.left - box.width / 2, event.clientY - box.top - box.height / 2);
-    if (distance < box.width * (i === RIDER ? 0.6 : reach)) return i;
+    const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = tiles[i];
+    const distance = Math.hypot(x - offsetLeft - offsetWidth / 2, y - offsetTop - offsetHeight / 2);
+    if (distance < offsetWidth * (i === RIDER ? 0.6 : reach)) return i;
   }
   return -1;
 }
@@ -746,18 +816,21 @@ $('board').addEventListener('pointermove', event => {
     if (tile < 0 || tile === last) continue;
     if (tile === path[path.length - 2]) path.pop();
     else if (!path.includes(tile) && neighboursOf(last).includes(tile)
-      && board.tiles[last].kind !== 'end' && board.tiles[tile].kind !== 'start') path.push(tile);
+      && board.tiles[last].kind !== 'end' && board.tiles[tile].kind !== 'start') {
+      path.push(tile);
+      throwBits(...middle($('board').children[tile]), 5, sparkColors(), { speed: 130, life: 0.45, size: 5, gravity: 0 });
+    }
   }
   flash('', labelOf(path));
-  paint();
+  paint(event);
 });
 function release(event) {
   if (!dragging) return;
   dragging = false;
-  const word = wordOf(path);
+  const word = wordOf(path), route = path;
   path = [];
   paint();
-  if (playing && event.type === 'pointerup') submit(word); else flash('', '');
+  if (playing && event.type === 'pointerup') submit(word, route); else flash('', '');
 }
 $('board').addEventListener('pointerup', release);
 $('board').addEventListener('pointercancel', release);
@@ -817,6 +890,7 @@ function showResult() {
     const top = ranking.filter(player => pointsOf(player) === pointsOf(ranking[0]));
     const iWin = top.some(player => player.id === myId);
     sound[!iWin ? 'lose' : top.length > 1 ? 'draw' : 'win']();
+    if (iWin) confetti();
     $('verdict').textContent = top.length === ranking.length ? 'Unentschieden!'
       : top.length > 1 ? `${top.map(player => player.name).join(' und ')} teilen sich Platz 1`
       : iWin ? 'Gewonnen!' : `${top[0].name} gewinnt`;
@@ -833,7 +907,7 @@ function showResult() {
     }
   } else {
     $('verdict').textContent = `${mine} Punkte`;
-    $('standing').textContent = '';
+    $('standing').replaceChildren();
     $('standingInfo').textContent = 'Wer denselben Link öffnet und ohne Live-Verbindung im selben Modus spielt, bekommt genau dieses Brett.';
     cards.push(wordCard(`${myName()}: ${mine} Punkte`, found));
   }
@@ -846,12 +920,34 @@ function showResult() {
   refreshLobby();
 }
 
+// The first three stand on the podium: second, first, third.
 function showStanding() {
-  const all = players.filter(player => player.inRound);
-  $('standing').textContent = all.sort((a, b) => pointsOf(b) - pointsOf(a)).map(player => {
-    const place = 1 + all.filter(other => pointsOf(other) > pointsOf(player)).length;
-    return `${place}. ${player.name}: ${pointsOf(player)} Punkte · ${player.wins} ${player.wins === 1 ? 'Sieg' : 'Siege'} insgesamt`;
-  }).join('\n');
+  const all = players.filter(player => player.inRound).sort((a, b) => pointsOf(b) - pointsOf(a));
+  const placeOf = player => 1 + all.filter(other => pointsOf(other) > pointsOf(player)).length;
+  const winsText = ({ wins }) => wins === 1 ? '1 Sieg' : `${wins ?? 0} Siege`;
+  const podium = document.createElement('div'), others = document.createElement('ul');
+  podium.className = 'podium';
+  others.className = 'others';
+  for (const player of [all[1], all[0], all[2]]) {
+    if (!player) continue;
+    const box = playerBox(player), step = document.createElement('div'), points = document.createElement('b'), info = document.createElement('small');
+    box.className = ['first', 'second', 'third'][placeOf(player) - 1];
+    step.className = 'step';
+    points.textContent = pointsOf(player);
+    info.textContent = `Platz ${placeOf(player)} · ${winsText(player)}`;
+    step.append(points, info);
+    box.append(step);
+    podium.append(box);
+  }
+  for (const player of all.slice(3)) {
+    const row = playerBox(player, 'li'), points = document.createElement('span');
+    row.prepend(placeOf(player) + '.');
+    points.textContent = `${pointsOf(player)} · ${winsText(player)}`;
+    row.append(points);
+    others.append(row);
+  }
+  // New names or wins must not play the podium animation again.
+  if ($('standing').textContent !== podium.textContent + others.textContent) $('standing').replaceChildren(podium, others);
 }
 
 /* ---------- Connection ---------- */
@@ -894,17 +990,12 @@ function refreshLobby() {
     const title = document.createElement('h2'), list = document.createElement('ul');
     title.textContent = `Wer ist da? ${present.length} von ${MAX_PLAYERS}`;
     for (const player of present) {
-      const item = document.createElement('li');
-      item.textContent = player.name + (player.id === myId ? ' (du)' : '');
+      const item = playerBox(player, 'li');
+      item.querySelector('.name').textContent = player.name + (player.id === myId ? ' (du)' : '');
       list.append(item);
     }
-    const free = MAX_PLAYERS - present.length;
-    if (free) {
-      const item = document.createElement('li');
-      item.className = 'free';
-      item.textContent = free === 1 ? 'Noch 1 Platz frei' : `Noch ${free} Plätze frei`;
-      list.append(item);
-    }
+    for (let free = present.length; free < MAX_PLAYERS; free++) list.insertAdjacentHTML('beforeend', '<li class="free"><span class="avatar"></span>frei</li>');
+    if (card.querySelector('ul')?.textContent === list.textContent) { card.querySelector('h2').textContent = title.textContent; continue; }
     card.replaceChildren(title, list);
   }
   status([text, notice].filter(Boolean).join(' '));
@@ -1117,7 +1208,7 @@ $('name').addEventListener('change', () => {
   localStorage.setItem('word-duel-name', $('name').value.trim());
   if (isHost) rename(myId, typedName()); else send({ type: 'hello', id: myId, name: typedName(), version: VERSION });
 });
-function showMute() { $('mute').textContent = muted ? 'Ton aus' : 'Ton an'; }
+function showMute() { $('mute').innerHTML = icon(muted ? 'silent' : 'loud'); $('mute').setAttribute('aria-label', muted ? 'Ton ist aus' : 'Ton ist an'); }
 showMute();
 $('mute').addEventListener('click', () => {
   muted = !muted;
@@ -1126,6 +1217,14 @@ $('mute').addEventListener('click', () => {
   sound.count();
   $('mute').blur();
 });
+setLook(look);
+for (const button of document.querySelectorAll('#looks button')) {
+  button.addEventListener('click', () => {
+    setLook(button.value);
+    localStorage.setItem('word-duel-look', button.value);
+    button.blur();   // typed words must not end up on the button
+  });
+}
 $('link').addEventListener('focus', () => $('link').select());
 $('copy').addEventListener('click', () => copy(link, $('copy')));
 $('go').addEventListener('click', requestStart);

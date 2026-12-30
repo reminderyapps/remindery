@@ -1,0 +1,33 @@
+/* A – Neon Night: deep violet night, glass tiles, light trail */
+@font-face { font-family: Sora; src: url(fonts/sora.woff2) format("woff2"); font-weight: 100 800; font-display: swap; }
+:root {
+  color-scheme: dark;
+  --font: Sora, system-ui, sans-serif; --display: Sora, system-ui, sans-serif; --display-weight: 800;
+  --bg: #0B0722; --ink: #F5F2FF; --soft: #B3A9DC; --foot: #8C82B8; --rule: #ffffff1a; --focus: #35E7FF;
+  --panel: linear-gradient(180deg, #2B2060d9, #1B1445d9); --panel-border: 1px solid #ffffff24; --panel-radius: 22px; --panel-shadow: inset 0 1px 0 #ffffff26, 0 14px 34px #0007;
+  --radius: 14px; --field: #0D0829; --field-ink: #fff; --field-border: 1px solid #ffffff2e;
+  --button: linear-gradient(180deg, #7C5CFF, #5430E8); --button-ink: #fff; --button-border: 1px solid #ffffff3d; --button-shadow: inset 0 1px 0 #ffffff66, 0 4px 0 #2E1698, 0 10px 20px #0006; --button-shadow-down: inset 0 1px 0 #ffffff40, 0 1px 0 #2E1698; --press: 3px;
+  --quiet: #ffffff14; --quiet-ink: #EDE8FF; --quiet-border: 1px solid #ffffff2e; --quiet-shadow: none;
+  --primary: linear-gradient(100deg, #FF3DA6, #A548FF 50%, #21D4FD); --primary-ink: #fff; --primary-border: 1px solid #ffffff73; --primary-shadow: inset 0 1px 0 #ffffff80, 0 0 34px #C04BFF8c, 0 5px 0 #4A1A9B;
+  --picked: linear-gradient(180deg, #1E8FD6, #5B3BE8); --picked-ink: #fff; --picked-border: 1px solid #7FF0FF; --picked-shadow: 0 0 22px #35E7FF80, inset 0 1px 0 #ffffff80;
+  --avatar-radius: 50%; --avatar-border: 2px solid #ffffffb3; --avatar-shadow: 0 0 14px color-mix(in srgb, var(--p) 65%, transparent);
+  --track: #0A061F; --track-border: 1px solid #ffffff2e; --time: linear-gradient(90deg, #7A4DFF, #21D4FD); --time-ink: #fff; --time-text: 0 1px 4px #000b;
+  --frame: linear-gradient(180deg, #ffffff14, #ffffff08); --frame-border: 1px solid #ffffff2b; --frame-radius: 28px; --frame-shadow: 0 0 70px #6A3DFF59, inset 0 1px 0 #ffffff33; --frame-pad: 14px; --gap: 11px;
+  --tile: linear-gradient(165deg, #5A47B8, #35277F 60%, #2A1E6B); --tile-ink: #fff; --tile-border: 1px solid #ffffff38; --tile-radius: 22%; --tile-depth: 0 5px 0; --tile-shadow: inset 0 2px 0 #ffffff4d, inset 0 -10px 18px #0003, 0 5px 0 #170E45, 0 10px 16px #0006; --tile-text: 0 2px 6px #0007;
+  --special: linear-gradient(165deg, #2DD9A3, #0E8C74 60%, #0A6B5C); --special-ink: #fff;
+  --on: linear-gradient(165deg, #6CF3FF, #22B8FF 50%, #6D5BFF); --on-ink: #0B1140; --on-line: #6CF3FF; --on-shadow: inset 0 2px 0 #ffffffb3, 0 0 30px #35D9FFbf, 0 3px 0 #1B3FA3;
+  --trail: #35E7FF; --trail-core: #fff; --trail-opacity: .85; --trail-glow: drop-shadow(0 0 8px #35E7FF);
+  --rail: 2px solid #35E7FF55; --ride: #FF3DA6; --ride-text: #FF86C8; --gold: #FFD24A; --gold-text: #FFD24A; --good: #4DF0B4; --warn: #FFC04D; --bad: #FF5470;
+  --splash: #fff; --splash-stroke: 0; --curtain: radial-gradient(circle, #2A1670, #0B0722 70%); --curtain-ink: #F5F2FF; --step-ink: #231503;
+  --p1: #21B8FD; --p2: #FF3DA6; --p3: #22C98F; --p4: #FF8A2B; --p5: #A15BFF; --fx: #35E7FF, #FF3DA6, #A548FF, #FFFFFF; --fx-blend: lighter;
+}
+#bg::before, #bg::after { content: ""; position: absolute; border-radius: 50%; filter: blur(70px); }
+#bg::before { width: 75vmax; height: 55vmax; left: -22vmax; top: -24vmax; background: #6B2BFF; opacity: .5; }
+#bg::after { width: 65vmax; height: 50vmax; right: -24vmax; bottom: -22vmax; background: #E0218A; opacity: .32; }
+#bg { background: radial-gradient(1.5px 1.5px at 20% 30%, #fff9, transparent), radial-gradient(1px 1px at 70% 15%, #fff9, transparent), radial-gradient(1.5px 1.5px at 85% 60%, #fff8, transparent), radial-gradient(1px 1px at 40% 75%, #fff8, transparent), radial-gradient(1px 1px at 10% 85%, #fff8, transparent) 0 0 / 340px 340px, #0B0722; }
+#count, #verdict, #splash, .float { background: linear-gradient(180deg, #fff 20%, #7FF0FF 60%, #C58BFF); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+#count, #verdict, #splash { filter: drop-shadow(0 0 22px #8E5BFF); }
+@media (prefers-reduced-motion: no-preference) {
+  #bg::before { animation: drift 22s ease-in-out infinite alternate; } #bg::after { animation: drift 28s ease-in-out infinite alternate-reverse; }
+  @keyframes drift { to { transform: translate(14vmax, 9vmax) scale(1.15); } }
+}

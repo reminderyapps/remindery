@@ -42,7 +42,7 @@ const out = process.argv[2];
   await f.waitForFunction(() => document.getElementById('status').textContent.includes('schon 5 Spieler'), { timeout: 30000 });
   check('sixth player is told', await f.$eval('#go', x => x.hidden) && await a.evaluate('guests.size') === 4);
 
-  const play = (p, from, to) => p.evaluate((from, to) => [...board.solutions.keys()].filter(w => w.length > 3).slice(from, to).forEach(submit), from, to);
+  const play = (p, from, to) => p.evaluate((from, to) => [...board.solutions.keys()].filter(w => w.length > 3).slice(from, to).forEach(w => submit(w)), from, to);
   await play(a, 0, 3); await play(b, 2, 9); await play(c, 5, 6); await play(d, 0, 2); await wait(500);
   const table = p => p.evaluate(() => JSON.stringify(players.filter(x => x.inRound).map(x => [x.name, pointsOf(x)])));
   const tables = await Promise.all([a, b, c, d].map(table));

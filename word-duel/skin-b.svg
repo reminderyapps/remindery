@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+<defs>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E86E5"/><stop offset=".55" stop-color="#6CCBFA"/><stop offset="1" stop-color="#D8F6FF"/></linearGradient>
+<radialGradient id="g"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="#FFF6C2" stop-opacity=".55"/><stop offset="1" stop-color="#FFF6C2" stop-opacity="0"/></radialGradient>
+<linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FA9E0"/><stop offset="1" stop-color="#A9D8F2"/></linearGradient>
+<linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B86CE"/><stop offset="1" stop-color="#8CC6E8"/></linearGradient>
+<linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FD36A"/><stop offset="1" stop-color="#4DB257"/></linearGradient>
+<linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8BDD4B"/><stop offset="1" stop-color="#3F9E35"/></linearGradient>
+<linearGradient id="h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FBF33"/><stop offset="1" stop-color="#1F7A2C"/></linearGradient>
+<g id="cloud" fill="#fff"><ellipse cx="0" cy="22" rx="120" ry="26"/><circle cx="-48" cy="4" r="38"/><circle cx="8" cy="-16" r="52"/><circle cx="62" cy="6" r="34"/><ellipse cx="0" cy="36" rx="112" ry="12" fill="#CDEBFB"/></g>
+<g id="tree"><rect x="-6" y="-14" width="12" height="34" rx="4" fill="#7A4A22"/><circle cx="0" cy="-46" r="38" fill="#2F8F33"/><circle cx="-10" cy="-54" r="27" fill="#54B53F"/><circle cx="-15" cy="-62" r="13" fill="#82D45A"/></g>
+<g id="pine"><rect x="-5" y="-10" width="10" height="26" fill="#6B4020"/><path d="M0-130 L34-62 H-34Z" fill="#2C9A58"/><path d="M0-100 L44-32 H-44Z" fill="#23884D"/><path d="M0-66 L54 0 H-54Z" fill="#1B7642"/><path d="M0-130 L-34-62 H-10Z M0-100 L-44-32 H-14Z M0-66 L-54 0 H-18Z" fill="#4DB873" opacity=".55"/></g>
+</defs>
+<rect width="1600" height="1000" fill="url(#s)"/>
+<g fill="#fff" opacity=".13" transform="translate(1180 150)"><path d="M0 0 L-1500 260 L-1500 520Z"/><path d="M0 0 L-1300 820 L-900 1000Z"/><path d="M0 0 L-420 1000 L-120 1000Z"/><path d="M0 0 L260 1000 L520 1000Z"/><path d="M0 0 L600 380 L600 600Z"/></g>
+<circle cx="1180" cy="150" r="330" fill="url(#g)"/><circle cx="1180" cy="150" r="62" fill="#FFF7CE"/>
+<use href="#cloud" transform="translate(300 190) scale(1.15)"/><use href="#cloud" transform="translate(780 110) scale(.7)" opacity=".9"/><use href="#cloud" transform="translate(1420 300) scale(.95)"/><use href="#cloud" transform="translate(620 360) scale(.55)" opacity=".85"/>
+<path d="M-40 720 L170 430 L300 580 L470 340 L690 640 L860 470 L1060 700 L1240 420 L1420 610 L1560 480 L1700 720Z" fill="url(#m1)"/>
+<path d="M470 340 L402 436 L440 420 L468 452 L500 418 L548 446Z M1240 420 L1180 500 L1216 488 L1240 516 L1270 486 L1306 502Z M170 430 L118 502 L150 492 L172 516 L198 488 L222 500Z" fill="#fff"/>
+<path d="M-40 790 L240 560 L420 720 L640 530 L880 760 L1120 590 L1330 750 L1500 600 L1700 780 V1000 H-40Z" fill="url(#m2)" opacity=".85"/>
+<path d="M-20 790 C200 660 430 700 640 770 S1130 700 1330 730 S1580 760 1640 720 V1000 H-20Z" fill="url(#h1)"/>
+<use href="#pine" transform="translate(170 742) scale(.7)"/><use href="#pine" transform="translate(235 736) scale(.9)"/><use href="#pine" transform="translate(300 738) scale(.65)"/><use href="#pine" transform="translate(1290 748) scale(.9)"/><use href="#pine" transform="translate(1365 750) scale(.7)"/><use href="#pine" transform="translate(850 786) scale(.6)"/>
+<path d="M-20 880 C160 780 420 800 640 850 S1040 880 1240 810 S1560 800 1640 840 V1000 H-20Z" fill="url(#h2)"/>
+<use href="#tree" transform="translate(90 846)"/><use href="#tree" transform="translate(500 838) scale(.8)"/><use href="#tree" transform="translate(1180 846) scale(.9)"/><use href="#tree" transform="translate(1500 826) scale(1.15)"/>
+<path d="M-20 950 C240 870 520 900 800 936 S1360 900 1640 940 V1000 H-20Z" fill="url(#h3)"/>
+<g fill="#fff"><circle cx="210" cy="930" r="6"/><circle cx="420" cy="944" r="5"/><circle cx="1010" cy="952" r="6"/><circle cx="1330" cy="946" r="5"/></g><g fill="#FFD23F"><circle cx="300" cy="950" r="6"/><circle cx="700" cy="958" r="6"/><circle cx="1190" cy="938" r="6"/><circle cx="1450" cy="954" r="5"/></g>
+</svg>
